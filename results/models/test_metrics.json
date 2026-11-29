@@ -1,0 +1,18 @@
+{
+  "modele": "Régression Logistique",
+  "recall": 0.9998,
+  "roc_auc": 0.9999987621978023,
+  "precision": 0.9978043912175649,
+  "f1": 0.9988011988011988,
+  "accuracy": 0.99916,
+  "confusion_matrix": [
+    [
+      64923,
+      77
+    ],
+    [
+      7,
+      34993
+    ]
+  ]
+}
