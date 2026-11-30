@@ -1,0 +1,6 @@
+| modele                                                             | jeu          |   recall |   precision |     f1 |   specificite |   roc_auc |   brier |   fn |   fp |
+|:-------------------------------------------------------------------|:-------------|---------:|------------:|-------:|--------------:|----------:|--------:|-----:|-----:|
+| Avant réglage (best_model.joblib : C=1, L2, balanced)              | test interne |   0.9998 |      0.9978 | 0.9988 |        0.9988 |    1.0000 |  0.0025 |    7 |   77 |
+| Avant réglage (best_model.joblib : C=1, L2, balanced)              | Wisconsin    |   0.7594 |      0.9817 | 0.8564 |        0.9916 |    0.9689 |  0.0945 |   51 |    3 |
+| Après réglage (tuned_model.joblib : C=0.01, l1, class_weight=None) | test interne |   1.0000 |      0.9955 | 0.9977 |        0.9976 |    1.0000 |  0.0039 |    0 |  159 |
+| Après réglage (tuned_model.joblib : C=0.01, l1, class_weight=None) | Wisconsin    |   0.7689 |      0.9702 | 0.8579 |        0.9860 |    0.9690 |  0.0878 |   49 |    5 |

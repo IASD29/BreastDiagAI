@@ -1,0 +1,5 @@
+modele,jeu,recall,precision,f1,specificite,accuracy,roc_auc,pr_auc,brier,tn,fp,fn,tp
+"Avant réglage (best_model.joblib : C=1, L2, balanced)",test interne,0.999800,0.997804,0.998801,0.998815,0.999160,0.999999,0.999998,0.002460,64923,77,7,34993
+"Avant réglage (best_model.joblib : C=1, L2, balanced)",Wisconsin,0.759434,0.981707,0.856383,0.991597,0.905097,0.968871,0.956417,0.094458,354,3,51,161
+"Après réglage (tuned_model.joblib : C=0.01, l1, class_weight=None)",test interne,1.000000,0.995478,0.997734,0.997554,0.998410,0.999999,0.999999,0.003948,64841,159,0,35000
+"Après réglage (tuned_model.joblib : C=0.01, l1, class_weight=None)",Wisconsin,0.768868,0.970238,0.857895,0.985994,0.905097,0.969029,0.956491,0.087751,352,5,49,163

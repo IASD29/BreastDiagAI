@@ -1,0 +1,35 @@
+{
+  "meilleurs_parametres": {
+    "C": 0.01,
+    "penalite": "l1",
+    "l1_ratio": 1.0,
+    "solver": "saga",
+    "class_weight": null
+  },
+  "scores_cv_meilleure_config": {
+    "recall": {
+      "moyenne": 1.0,
+      "ecart_type": 0.0
+    },
+    "roc_auc": {
+      "moyenne": 0.9999967582417583,
+      "ecart_type": 1.5239439018719247e-06
+    },
+    "f1": {
+      "moyenne": 0.9948492636941904,
+      "ecart_type": 0.0010723732534902992
+    },
+    "precision": {
+      "moyenne": 0.9897535809557478,
+      "ecart_type": 0.002123296189829663
+    }
+  },
+  "critere_refit": "recall moyen (CV), départage ROC-AUC puis F1",
+  "n_configurations": 60,
+  "n_folds": 5,
+  "n_lignes_recherche": 80000,
+  "n_lignes_train_total": 400000,
+  "sous_echantillonnage": "20% du TRAIN (stratifié, random_state=42)",
+  "modele_final": "ré-entraîné sur 100 % du TRAIN -> results/models/tuned_model.joblib",
+  "nb_configs_ex_aequo_recall_max": 4
+}
