@@ -1,0 +1,85 @@
+{
+  "externe_wisconsin": {
+    "accuracy": 0.9050966608084359,
+    "recall": 0.7594339622641509,
+    "precision": 0.9817073170731707,
+    "f1": 0.8563829787234043,
+    "specificite": 0.9915966386554622,
+    "roc_auc": 0.9688705670947625,
+    "pr_auc": 0.956417109009462,
+    "brier": 0.09445762634277344,
+    "confusion_matrix": [
+      [
+        354,
+        3
+      ],
+      [
+        51,
+        161
+      ]
+    ],
+    "faux_negatifs": 51,
+    "faux_positifs": 3,
+    "n_patients": 569,
+    "n_malins": 212,
+    "bootstrap": {
+      "n_bootstrap": 1000,
+      "recall_ic95": [
+        0.6981132075471698,
+        0.8113207547169812
+      ],
+      "roc_auc_ic95": [
+        0.9544381903704878,
+        0.980426675387136
+      ]
+    },
+    "colonnes_imputees": [
+      "cell_density",
+      "nucleus_size",
+      "nucleus_texture",
+      "mitosis_rate",
+      "tumor_border_irregularity",
+      "chromatin_density",
+      "cell_variation",
+      "nuclear_variation",
+      "cytoplasm_ratio",
+      "cell_clump_thickness"
+    ],
+    "seuil_decision": 0.5
+  },
+  "interne_recalcule": {
+    "accuracy": 0.99916,
+    "recall": 0.9998,
+    "precision": 0.9978043912175649,
+    "f1": 0.9988011988011988,
+    "specificite": 0.9988153846153847,
+    "roc_auc": 0.9999987621978023,
+    "pr_auc": 0.9999977025617901,
+    "brier": 0.002460407791659236,
+    "confusion_matrix": [
+      [
+        64923,
+        77
+      ],
+      [
+        7,
+        34993
+      ]
+    ],
+    "faux_negatifs": 7,
+    "faux_positifs": 77,
+    "n_patients": 100000,
+    "n_malins": 35000,
+    "bootstrap": {
+      "n_bootstrap": 200,
+      "recall_ic95": [
+        0.9996571428571429,
+        0.9999142857142858
+      ],
+      "roc_auc_ic95": [
+        0.9999982367252747,
+        0.9999991972637363
+      ]
+    }
+  }
+}

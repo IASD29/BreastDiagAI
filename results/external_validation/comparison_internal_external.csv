@@ -1,0 +1,14 @@
+metrique,interne_test,externe_wisconsin,ecart_externe_moins_interne
+Accuracy,0.99916,0.905097,-0.0940633
+Recall (sensibilité),0.9998,0.759434,-0.240366
+Précision,0.997804,0.981707,-0.0160971
+F1,0.998801,0.856383,-0.142418
+Spécificité,0.998815,0.991597,-0.00721875
+ROC-AUC,0.999999,0.968871,-0.0311282
+PR-AUC,0.999998,0.956417,-0.0435806
+Brier score (plus bas = mieux),0.00246041,0.0944576,0.0919972
+Faux négatifs (cancers ratés),7,51,
+Faux positifs,77,3,
+Nombre de patients,100000,569,
+Nombre de malins,35000,212,
+Taux de cancers ratés (FN / malins),0.0002,0.240566,0.240366
