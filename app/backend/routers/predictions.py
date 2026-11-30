@@ -10,9 +10,12 @@ from schemas.prediction import (
     PredictionInput,
     PredictionResult,
     PredictionRecord,
-    HistoryResponse
+    HistoryResponse,
+    ExplainResponse,
+    FeaturesResponse,
 )
-from services.prediction_service import predict_diagnosis
+from services.prediction_service import (ModelNotLoadedError, effective_values, explain_diagnosis,
+                                         features_info, predict_diagnosis)
 
 router = APIRouter(prefix="/api", tags=["Predictions"])
 
@@ -32,15 +35,23 @@ def create_prediction(payload: PredictionInput, db: Session = Depends(get_db)):
     try:
         # Exécution de l'analyse (isolée dans services/prediction_service.py)
         result = predict_diagnosis(payload.model_dump())
-        
-        # Enregistrement en base de données SQLite
+    except ModelNotLoadedError as e:
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                            detail=f"Modèle indisponible : {e}")
+    try:
+        # Enregistrement en base de données SQLite.
+        # radius_mean / area_worst / radius_worst sont NOT NULL en base et affichés par l'historique :
+        # on y stocke la valeur réellement utilisée par le modèle (saisie, sinon médiane du TRAIN).
+        # features_json garde la saisie brute + la liste des variables complétées.
         features_dict = payload.model_dump()
-        features_json_str = json.dumps(features_dict)
-        
+        eff = effective_values(features_dict)
+        features_json_str = json.dumps({**features_dict,
+                                        "variables_completees": result["variables_completees"]})
+
         db_prediction = Prediction(
-            radius_mean=payload.radius_mean,
-            area_worst=payload.area_worst,
-            radius_worst=payload.radius_worst,
+            radius_mean=eff["radius_mean"],
+            area_worst=eff["area_worst"],
+            radius_worst=eff["radius_worst"],
             texture_mean=payload.texture_mean,
             perimeter_mean=payload.perimeter_mean,
             concavity_mean=payload.concavity_mean,
@@ -66,6 +77,39 @@ def create_prediction(payload: PredictionInput, db: Session = Depends(get_db)):
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Erreur lors de l'analyse diagnostique : {str(e)}"
         )
+
+
+@router.get(
+    "/features",
+    response_model=FeaturesResponse,
+    summary="Les 40 variables du modèle : médiane du TRAIN et rang SHAP (pour le formulaire)"
+)
+def get_features():
+    try:
+        return features_info()
+    except ModelNotLoadedError as e:
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                            detail=f"Modèle indisponible : {e}")
+
+
+@router.post(
+    "/explain",
+    response_model=ExplainResponse,
+    summary="Prédiction + variables SHAP les plus influentes pour ce patient"
+)
+def explain_prediction(
+    payload: PredictionInput,
+    top_k: int = Query(5, ge=1, le=40, description="Nombre de variables à renvoyer"),
+):
+    """
+    Même entrée que /api/predict (rien n'est enregistré en base). Renvoie la prédiction et les
+    `top_k` variables dont la contribution SHAP (log-odds) est la plus forte en valeur absolue.
+    """
+    try:
+        return explain_diagnosis(payload.model_dump(), top_k)
+    except ModelNotLoadedError as e:
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                            detail=f"Modèle indisponible : {e}")
 
 
 @router.get(

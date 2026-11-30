@@ -5,7 +5,8 @@ from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parent
 STATIC_DIR = BASE_DIR / "static"
 EDA_DIR = STATIC_DIR / "eda_plots"
-DATABASE_URL = f"sqlite:///{BASE_DIR}/breastdiagai.db"
+# Surchargeable par variable d'environnement (ex. base temporaire pour les tests)
+DATABASE_URL = os.environ.get("DATABASE_URL", f"sqlite:///{BASE_DIR}/breastdiagai.db")
 
 # Configuration CORS pour le frontend React
 CORS_ORIGINS = [
