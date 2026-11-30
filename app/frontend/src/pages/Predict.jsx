@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   Stethoscope, RotateCcw, Sparkles, AlertCircle, AlertTriangle, ChevronRight, ChevronDown,
-  FileText, Info, TrendingUp, TrendingDown,
+  FileText, Info, TrendingUp, TrendingDown, Download,
 } from 'lucide-react';
 import { api } from '../services/api';
 import { MedicalDisclaimer, SectionHeader } from '../components/UI';
@@ -103,6 +103,7 @@ export default function Predict({ setActiveTab }) {
   const [result, setResult]       = useState(null);
   const [raisons, setRaisons]     = useState(null);
   const [savedId, setSavedId]     = useState(null);
+  const [saisie, setSaisie]       = useState(null);   // payload envoyé (pour le rapport PDF)
 
   const top = meta?.top_shap ?? [];
   const autres = useMemo(
@@ -160,6 +161,7 @@ export default function Predict({ setActiveTab }) {
       const [pred, expl] = await Promise.all([api.predict(payload), api.explain(payload, 5)]);
       setResult(pred.result);
       setSavedId(pred.id);
+      setSaisie(payload);
       setRaisons(expl.variables);
     } catch (err) {
       setError(err.message);
@@ -323,6 +325,17 @@ export default function Predict({ setActiveTab }) {
               )}
 
               <p className="text-[10px] text-text-dim">Modèle : {result.version_modele}</p>
+
+              <Button variant="primary" size="md" icon={Download} disabled={!raisons}
+                onClick={() => import('../services/rapportPdf').then(m => m.telechargerRapportPdf({
+                  result, id: savedId, raisons: raisons ?? [], notes: saisie?.notes ?? '',
+                  ordre: meta.variables.map(v => v.nom),
+                  valeurs: Object.fromEntries(meta.variables.map(v => [v.nom,
+                    saisie && saisie[v.nom] !== undefined ? saisie[v.nom] : v.mediane_train])),
+                })).catch(e => setError(`Génération du PDF impossible : ${e.message}`))}
+                className="w-full justify-center">
+                Télécharger le rapport PDF
+              </Button>
 
               <Button variant="secondary" size="md" icon={FileText} onClick={() => setActiveTab('history')}
                 className="w-full justify-center">

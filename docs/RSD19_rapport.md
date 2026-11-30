@@ -127,6 +127,9 @@ variables communes (aucune imputation) rate 51 cancers : l'imputation n'explique
   pré-remplies par la médiane, exemples bénin/malin réels, probabilité, classe, seuil et 5 raisons SHAP
   colorées. Vérifié dans Chrome (headless) : exemple malin → Malin, exemple bénin → Bénin, aucune
   erreur JavaScript.
+- Rapport PDF téléchargeable depuis le résultat (jsPDF) : adresse de l'application, Nom / Prénom laissés
+  vides, résultat complet, 5 raisons SHAP, 40 valeurs utilisées, mention d'aide à la décision (2 pages,
+  vérifié pour un patient bénin et un patient malin réels).
 - `tests/test_api.py` : **33 tests, 33 réussis** (health, /api/features, 3 bénins réels → benin, 3 malins
   réels → malin, probabilité ∈ [0, 1] et identique au modèle hors API, top_k, variable facultative
   manquante / null → 201 avec `variables_completees`, omettre une variable = envoyer sa médiane,

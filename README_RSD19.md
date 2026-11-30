@@ -100,6 +100,13 @@ jeu de test, `src/data/exemples_patients.json`). Résultat : classe, probabilit�
 complétées, avertissement éventuel, 5 raisons SHAP en barres rouges (augmentent le risque) / vertes
 (le diminuent). Un champ vidé n'est pas envoyé : l'API le complète par la médiane.
 
+**Rapport PDF** : après une analyse, le bouton « Télécharger le rapport PDF » génère dans le navigateur
+(jsPDF, chargé à la demande) un fichier `rapport_breastdiagai_<n°>_<date>.pdf` : adresse de
+l'application (http://localhost:5173/), date, n° d'analyse, champs **Nom** et **Prénom laissés vides**
+(à compléter à la main), notes, diagnostic, classe, probabilité, seuil, niveau de risque, variables
+complétées / avertissement, 5 raisons SHAP (barres rouges / vertes), valeurs des 40 variables utilisées,
+mention d'aide à la décision et version du modèle. Rien n'est envoyé au serveur pour le produire.
+
 ## 8. Tests
 
 ```bash
