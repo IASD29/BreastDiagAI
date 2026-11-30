@@ -1,61 +1,166 @@
-import React, { useState } from 'react';
-import { Stethoscope, RotateCcw, Sparkles, AlertCircle, HelpCircle, ChevronRight, FileText } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import {
+  Stethoscope, RotateCcw, Sparkles, AlertCircle, AlertTriangle, ChevronRight, ChevronDown,
+  FileText, Info, TrendingUp, TrendingDown,
+} from 'lucide-react';
 import { api } from '../services/api';
-import { ConfidenceRing, MedicalDisclaimer, SectionHeader } from '../components/UI';
+import { MedicalDisclaimer, SectionHeader } from '../components/UI';
 import Button from '../components/ui/Button';
 import IconButton from '../components/ui/IconButton';
+import { libelle, unite } from '../data/variables';
+import EXEMPLES from '../data/exemples_patients.json';
 
-const FIELDS = [
-  { key: 'radius_mean',    label: 'Rayon moyen',           unit: 'mm',  required: true,  tip: 'Distance moyenne du centre au périmètre des cellules' },
-  { key: 'area_worst',     label: 'Aire maximale',         unit: 'mm²', required: true,  tip: 'Aire des 3 plus grandes cellules observées' },
-  { key: 'radius_worst',   label: 'Rayon maximal',         unit: 'mm',  required: true,  tip: 'Rayon des 3 plus grandes cellules' },
-  { key: 'texture_mean',   label: 'Texture moyenne',       unit: '',    required: false, tip: 'Écart-type des niveaux de gris' },
-  { key: 'perimeter_mean', label: 'Périmètre moyen',       unit: 'mm',  required: false, tip: 'Périmètre moyen du noyau cellulaire' },
-  { key: 'concavity_mean', label: 'Concavité moyenne',     unit: '',    required: false, tip: 'Sévérité des portions concaves du contour' },
-];
+/*
+ * Formulaire RSD19 :
+ *  - les 10 variables du top SHAP (ordre de results/explainability/top_features.csv, servi par /api/features) ;
+ *  - « Variables avancées » repliable : les 30 autres, pré-remplies par la médiane du TRAIN
+ *    (statistics_ du SimpleImputer du modèle, servie par /api/features).
+ * Un champ laissé vide n'est pas envoyé : l'API le complète par la médiane et le signale dans
+ * `variables_completees`. Exception : area_worst est OBLIGATOIRE (vérifié ici et par l'API, 422).
+ */
 
-const PRESETS = {
-  benign:    { radius_mean: '12.45', area_worst: '546.7', radius_worst: '13.84', texture_mean: '15.70', perimeter_mean: '78.27', concavity_mean: '0.038', notes: 'Cas bénin typique (référence WDBC)' },
-  malignant: { radius_mean: '17.99', area_worst: '1682.0', radius_worst: '25.38', texture_mean: '20.38', perimeter_mean: '122.8', concavity_mean: '0.282', notes: 'Cas malin typique (référence WDBC)' },
+const OBLIGATOIRES = {
+  area_worst: "La variable area_worst (aire des noyaux les plus atypiques, en mm²) est obligatoire : "
+    + "le modèle repose presque entièrement sur elle, et la remplacer par la médiane (profil bénin) "
+    + "fausserait le diagnostic. Merci de la renseigner.",
 };
 
-const EMPTY = { radius_mean: '', area_worst: '', radius_worst: '', texture_mean: '', perimeter_mean: '', concavity_mean: '', notes: '' };
+const fmt = v => (Number.isFinite(v) ? String(Number(v.toPrecision(6))) : '');
+
+function formatProba(p) {
+  if (p === 0) return '0 %';
+  if (p === 1) return '100 %';
+  if (p < 1e-4) return `${(p * 100).toExponential(2)} %`;
+  if (p > 1 - 1e-4) return `${(100 - (1 - p) * 100).toFixed(4)} %`;
+  return `${(p * 100).toFixed(2)} %`;
+}
+
+function Champ({ nom, value, onChange, placeholder, compact = false }) {
+  const u = unite(nom);
+  const requis = nom in OBLIGATOIRES;
+  return (
+    <div>
+      <label htmlFor={nom} className={`block font-medium text-text-muted mb-1 ${compact ? 'text-[11px]' : 'text-xs'}`}>
+        {libelle(nom)} <span className="font-mono text-text-dim">({nom})</span>
+        {requis && <span className="text-danger font-semibold"> * obligatoire</span>}
+      </label>
+      <div className="relative">
+        <input id={nom} type="number" step="any" name={nom} value={value} onChange={onChange}
+          placeholder={requis ? 'à renseigner' : placeholder} required={requis} aria-required={requis}
+          className={`input-field pr-12 ${compact ? 'text-xs py-2' : ''}`} />
+        {u && (
+          <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] text-text-dim font-mono">{u}</span>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function BarresShap({ variables }) {
+  const max = Math.max(...variables.map(v => Math.abs(v.contribution)), 1e-12);
+  return (
+    <div className="space-y-3">
+      {variables.map(v => {
+        const hausse = v.contribution > 0;
+        const largeur = Math.max(3, (Math.abs(v.contribution) / max) * 100);
+        return (
+          <div key={v.variable} className="space-y-1" data-testid="raison-shap">
+            <div className="flex items-center justify-between text-xs">
+              <span className="font-medium text-text flex items-center gap-1.5">
+                {hausse ? <TrendingUp className="w-3.5 h-3.5 text-danger" /> : <TrendingDown className="w-3.5 h-3.5 text-success" />}
+                {v.rang}. {libelle(v.variable)}
+                {v.completee && <span className="text-[10px] text-text-dim">(médiane)</span>}
+              </span>
+              <span className={`font-mono ${hausse ? 'text-danger' : 'text-success'}`}>
+                {hausse ? '+' : ''}{v.contribution.toFixed(3)}
+              </span>
+            </div>
+            <div className="w-full h-2.5 rounded-full bg-surface-2 border border-border overflow-hidden">
+              <div className="h-full rounded-full transition-all duration-700"
+                style={{ width: `${largeur}%`, backgroundColor: hausse ? 'var(--danger)' : 'var(--success)' }} />
+            </div>
+            <p className="text-[11px] text-text-muted leading-snug">
+              Valeur {fmt(v.valeur)} — {v.sens}. {v.phrase_clinique}
+            </p>
+          </div>
+        );
+      })}
+      <p className="text-[10px] text-text-dim">
+        Contributions SHAP en log-odds de malignité (rouge : augmente le risque, vert : le diminue).
+        Longueur des barres proportionnelle à la plus forte contribution.
+      </p>
+    </div>
+  );
+}
 
 export default function Predict({ setActiveTab }) {
-  const [form, setForm]       = useState(EMPTY);
-  const [loading, setLoading] = useState(false);
-  const [error, setError]     = useState(null);
-  const [result, setResult]   = useState(null);
-  const [savedId, setSavedId] = useState(null);
-  const [tooltip, setTooltip] = useState(null);
+  const [meta, setMeta]           = useState(null);   // réponse de /api/features
+  const [form, setForm]           = useState({});
+  const [notes, setNotes]         = useState('');
+  const [avancees, setAvancees]   = useState(false);
+  const [loading, setLoading]     = useState(false);
+  const [error, setError]         = useState(null);
+  const [result, setResult]       = useState(null);
+  const [raisons, setRaisons]     = useState(null);
+  const [savedId, setSavedId]     = useState(null);
+
+  const top = meta?.top_shap ?? [];
+  const autres = useMemo(
+    () => (meta ? meta.variables.map(v => v.nom).filter(n => !top.includes(n)) : []),
+    [meta] // eslint-disable-line react-hooks/exhaustive-deps
+  );
+  const medianes = useMemo(
+    () => Object.fromEntries((meta?.variables ?? []).map(v => [v.nom, v.mediane_train])),
+    [meta]
+  );
+
+  const formulaireInitial = m => Object.fromEntries(
+    m.variables.map(v => [v.nom, m.top_shap.includes(v.nom) ? '' : fmt(v.mediane_train)])
+  );
+
+  useEffect(() => {
+    api.getFeatures()
+      .then(m => { setMeta(m); setForm(formulaireInitial(m)); })
+      .catch(e => setError(`Impossible de charger la description du modèle : ${e.message}`));
+  }, []);
 
   const handleChange = e => {
     setForm(f => ({ ...f, [e.target.name]: e.target.value }));
     if (error) setError(null);
   };
 
-  const reset = () => { setForm(EMPTY); setError(null); setResult(null); setSavedId(null); };
+  const reset = () => {
+    if (meta) setForm(formulaireInitial(meta));
+    setNotes(''); setError(null); setResult(null); setRaisons(null); setSavedId(null);
+  };
+
+  const chargerExemple = cle => {
+    const ex = EXEMPLES[cle];
+    setForm(Object.fromEntries(Object.entries(ex.features).map(([k, v]) => [k, fmt(v)])));
+    setNotes(`Patient réel du jeu de test (index ${ex.index_dataset}, ${cle === 'benin' ? 'bénin' : 'malin'})`);
+    setError(null); setResult(null); setRaisons(null);
+  };
 
   const handleSubmit = async e => {
     e.preventDefault();
-    if (!form.radius_mean || !form.area_worst || !form.radius_worst) {
-      setError('Les 3 mesures obligatoires sont requises : Rayon moyen, Aire maximale et Rayon maximal.');
-      return;
+    const absentes = Object.keys(OBLIGATOIRES).filter(k => form[k] === '' || form[k] === undefined);
+    if (absentes.length) { setError(absentes.map(k => OBLIGATOIRES[k]).join(' ')); return; }
+    const payload = {};
+    const invalides = [];
+    for (const [k, v] of Object.entries(form)) {
+      if (v === '' || v === null || v === undefined) continue;   // absent -> complété par l'API
+      const x = Number(v);
+      if (!Number.isFinite(x)) invalides.push(k); else payload[k] = x;
     }
-    setLoading(true); setError(null); setResult(null);
+    if (invalides.length) { setError(`Valeur(s) non numérique(s) : ${invalides.join(', ')}`); return; }
+    if (notes) payload.notes = notes;
+
+    setLoading(true); setError(null); setResult(null); setRaisons(null);
     try {
-      const payload = {
-        radius_mean:    parseFloat(form.radius_mean),
-        area_worst:     parseFloat(form.area_worst),
-        radius_worst:   parseFloat(form.radius_worst),
-        texture_mean:   form.texture_mean   ? parseFloat(form.texture_mean)   : null,
-        perimeter_mean: form.perimeter_mean ? parseFloat(form.perimeter_mean) : null,
-        concavity_mean: form.concavity_mean ? parseFloat(form.concavity_mean) : null,
-        notes: form.notes || null,
-      };
-      const res = await api.predict(payload);
-      setResult(res.result);
-      setSavedId(res.id);
+      const [pred, expl] = await Promise.all([api.predict(payload), api.explain(payload, 5)]);
+      setResult(pred.result);
+      setSavedId(pred.id);
+      setRaisons(expl.variables);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -63,143 +168,103 @@ export default function Predict({ setActiveTab }) {
     }
   };
 
-  const isBenign = result?.diagnosis === 'Bénin';
+  const isBenign = result?.classe === 'benin';
+  const nbTopVides = top.filter(n => form[n] === '' || form[n] === undefined).length;
 
   return (
-    <div className="py-8 space-y-8 animate-fade-up max-w-5xl">
+    <div className="py-8 space-y-8 animate-fade-up max-w-6xl">
 
       <SectionHeader
         eyebrow="Diagnostic prédictif"
         title="Analyse morphologique par IA"
-        description="Saisissez les biomarqueurs issus de la biopsie pour obtenir une estimation de malignité instantanée."
+        description="Saisissez les 10 variables les plus influentes du modèle ; les 30 autres sont pré-remplies par la médiane du jeu d'entraînement et modifiables dans « Variables avancées »."
       />
 
       <MedicalDisclaimer compact />
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-        {/* ── Formulaire de saisie ── */}
+        {/* ── Formulaire ── */}
         <div className="lg:col-span-7 card p-6 space-y-6">
-
-          {/* Boutons d'exemples pré-remplis */}
-          <div className="flex items-center justify-between pb-4 border-b border-border">
-            <p className="text-xs font-semibold text-text-muted uppercase tracking-wider">Exemples pré-remplis</p>
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-border">
+            <p className="text-xs font-semibold text-text-muted uppercase tracking-wider">Patients réels du jeu de test</p>
             <div className="flex items-center gap-2">
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={() => setForm(PRESETS.benign)}
-                className="border-success-border text-success hover:bg-success-bg hover:text-success"
-              >
-                + Cas Bénin
+              <Button variant="secondary" size="sm" onClick={() => chargerExemple('benin')} disabled={!meta}
+                className="border-success-border text-success hover:bg-success-bg hover:text-success">
+                Exemple bénin
               </Button>
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={() => setForm(PRESETS.malignant)}
-                className="border-danger-border text-danger hover:bg-danger-bg hover:text-danger"
-              >
-                + Cas Malin
+              <Button variant="secondary" size="sm" onClick={() => chargerExemple('malin')} disabled={!meta}
+                className="border-danger-border text-danger hover:bg-danger-bg hover:text-danger">
+                Exemple malin
               </Button>
-              <IconButton
-                icon={RotateCcw}
-                label="Réinitialiser le formulaire"
-                size="sm"
-                onClick={reset}
-              />
+              <IconButton icon={RotateCcw} label="Réinitialiser le formulaire" size="sm" onClick={reset} />
             </div>
           </div>
 
-          {/* Alerte d'erreur */}
           {error && (
-            <div className="flex items-start gap-2.5 px-4 py-3 rounded-xl bg-danger-bg border border-danger-border text-danger text-sm animate-fade-in">
+            <div role="alert" className="flex items-start gap-2.5 px-4 py-3 rounded-xl bg-danger-bg border border-danger-border text-danger text-sm animate-fade-in">
               <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-              {error}
+              <span className="break-words">{error}</span>
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="space-y-5">
-            {/* Champs obligatoires */}
-            <div className="space-y-3">
-              <p className="text-xs font-semibold text-primary uppercase tracking-wider">
-                Mesures obligatoires *
-              </p>
-              {FIELDS.filter(f => f.required).map(({ key, label, unit, tip }) => (
-                <div key={key} className="relative">
-                  <label className="block text-xs font-medium text-text-muted mb-1.5 flex items-center gap-1.5">
-                    {label}
-                    <button type="button"
-                      onMouseEnter={() => setTooltip(key)}
-                      onMouseLeave={() => setTooltip(null)}
-                      className="text-text-dim hover:text-primary transition-colors">
-                      <HelpCircle className="w-3.5 h-3.5" />
-                    </button>
-                    {tooltip === key && (
-                      <div className="absolute left-28 top-0 z-20 px-3 py-2 rounded-xl bg-surface-3 text-text text-xs shadow-xl border border-border w-52 animate-fade-in">
-                        {tip}
-                      </div>
-                    )}
-                  </label>
-                  <div className="relative">
-                    <input type="number" step="any" name={key}
-                      value={form[key]} onChange={handleChange}
-                      placeholder="0.00" required
-                      className="input-field pr-12" />
-                    {unit && (
-                      <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs text-text-dim font-mono">
-                        {unit}
-                      </span>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
+          {!meta && !error && <p className="text-xs text-text-muted">Chargement des variables du modèle…</p>}
 
-            {/* Champs complémentaires */}
-            <div className="space-y-3 pt-2 border-t border-border">
-              <p className="text-xs font-semibold text-text-muted uppercase tracking-wider">Mesures complémentaires</p>
-              <div className="grid grid-cols-3 gap-3">
-                {FIELDS.filter(f => !f.required).map(({ key, label }) => (
-                  <div key={key}>
-                    <label className="block text-[11px] font-medium text-text-muted mb-1">{label}</label>
-                    <input type="number" step="any" name={key}
-                      value={form[key]} onChange={handleChange}
-                      placeholder="—"
-                      className="input-field text-xs py-2" />
+          {meta && (
+            <form onSubmit={handleSubmit} noValidate className="space-y-5">
+              <div className="space-y-3">
+                <p className="text-xs font-semibold text-primary uppercase tracking-wider">
+                  Top 10 des variables (importance SHAP)
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {top.map(nom => (
+                    <Champ key={nom} nom={nom} value={form[nom] ?? ''} onChange={handleChange}
+                      placeholder={`médiane : ${fmt(medianes[nom])}`} />
+                  ))}
+                </div>
+                {nbTopVides > 0 && (
+                  <p className="text-[11px] text-text-dim">
+                    {nbTopVides} champ(s) vide(s). Hors area_worst (obligatoire), ils seront complétés par la
+                    médiane du jeu d'entraînement.
+                  </p>
+                )}
+              </div>
+
+              <div className="pt-2 border-t border-border">
+                <button type="button" onClick={() => setAvancees(a => !a)} aria-expanded={avancees}
+                  className="w-full flex items-center justify-between py-2 text-xs font-semibold text-text-muted uppercase tracking-wider hover:text-primary">
+                  <span>Variables avancées ({autres.length}) — pré-remplies par la médiane</span>
+                  {avancees ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
+                </button>
+                {avancees && (
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 animate-fade-in">
+                    {autres.map(nom => (
+                      <Champ key={nom} nom={nom} value={form[nom] ?? ''} onChange={handleChange}
+                        placeholder={`médiane : ${fmt(medianes[nom])}`} compact />
+                    ))}
                   </div>
-                ))}
+                )}
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-text-muted mb-1.5">
-                  Référence / Notes
-                </label>
-                <textarea name="notes" rows={2} value={form.notes} onChange={handleChange}
-                  placeholder="ex: Dossier #A-204 — Contrôle annuel"
-                  className="input-field text-xs resize-none" />
+                <label htmlFor="notes" className="block text-xs font-medium text-text-muted mb-1.5">Référence / Notes</label>
+                <textarea id="notes" name="notes" rows={2} value={notes} onChange={e => setNotes(e.target.value)}
+                  placeholder="ex : Dossier #A-204 — Contrôle annuel" className="input-field text-xs resize-none" />
               </div>
-            </div>
 
-            <Button
-              type="submit"
-              variant="primary"
-              size="lg"
-              icon={Sparkles}
-              loading={loading}
-              className="w-full justify-center shadow-lg"
-            >
-              {loading ? "Analyse en cours…" : "Lancer l'analyse"}
-            </Button>
-          </form>
+              <Button type="submit" variant="primary" size="lg" icon={Sparkles} loading={loading}
+                className="w-full justify-center shadow-lg">
+                {loading ? 'Analyse en cours…' : "Lancer l'analyse"}
+              </Button>
+            </form>
+          )}
         </div>
 
-        {/* ── Panneau de Résultat ── */}
+        {/* ── Résultat ── */}
         <div className="lg:col-span-5 space-y-4">
           {result ? (
-            <div className={`card p-6 space-y-6 animate-fade-up border-2 ${
-              isBenign ? 'border-success-border bg-surface' : 'border-danger-border bg-surface'
-            }`}>
-              {/* En-tête */}
+            <div data-testid="resultat" className={`card p-6 space-y-5 animate-fade-up border-2 ${
+              isBenign ? 'border-success-border' : 'border-danger-border'}`}>
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-xs text-text-muted font-medium uppercase tracking-wider">Résultat — #{savedId}</p>
@@ -208,54 +273,64 @@ export default function Predict({ setActiveTab }) {
                   </h3>
                 </div>
                 <span className={`badge text-sm ${isBenign ? 'badge-benign' : 'badge-malignant'}`}>
-                  {result.risk_level}
+                  classe : {result.classe}
                 </span>
               </div>
 
-              {/* Jauge de confiance */}
-              <div className="flex justify-center py-4">
-                <ConfidenceRing
-                  value={Math.round(result.confidence)}
-                  label="Confiance IA"
-                  color={isBenign ? 'var(--success)' : 'var(--danger)'}
-                  size={140}
-                />
-              </div>
-
-              {/* Barre de probabilité */}
-              <div className="space-y-2">
-                <div className="flex justify-between text-xs font-medium text-text-muted">
-                  <span>Bénin</span>
-                  <span>Probabilité maligne : {(result.probability_malignant * 100).toFixed(1)}%</span>
-                  <span>Malin</span>
+              <dl className="grid grid-cols-2 gap-3 text-xs">
+                <div className="p-3 rounded-xl bg-surface-2 border border-border">
+                  <dt className="text-text-muted">Probabilité de malignité</dt>
+                  <dd className="font-mono text-base text-text" data-testid="probabilite">{formatProba(result.probabilite_malin)}</dd>
                 </div>
-                <div className="w-full h-2 rounded-full bg-surface-2 overflow-hidden border border-border">
-                  <div
-                    className="h-full rounded-full bg-gradient-to-r from-emerald-400 to-rose-500 transition-all duration-1000"
-                    style={{ width: `${result.probability_malignant * 100}%` }}
-                  />
+                <div className="p-3 rounded-xl bg-surface-2 border border-border">
+                  <dt className="text-text-muted">Seuil de décision</dt>
+                  <dd className="font-mono text-base text-text" data-testid="seuil">{result.seuil_utilise}</dd>
                 </div>
+              </dl>
+
+              <div className="space-y-1">
+                <div className="relative w-full h-2.5 rounded-full bg-surface-2 overflow-hidden border border-border">
+                  <div className="h-full rounded-full bg-gradient-to-r from-emerald-400 to-rose-500"
+                    style={{ width: `${Math.max(0.5, result.probabilite_malin * 100)}%` }} />
+                  <div className="absolute top-0 h-full w-0.5 bg-text" style={{ left: `${result.seuil_utilise * 100}%` }}
+                    title={`Seuil ${result.seuil_utilise}`} />
+                </div>
+                <div className="flex justify-between text-[10px] text-text-dim"><span>0 (bénin)</span><span>seuil</span><span>1 (malin)</span></div>
               </div>
 
-              {/* Explication clinique */}
-              <div className="p-4 rounded-xl bg-surface-2 border border-border">
-                <p className="text-xs text-text leading-relaxed">{result.explanation}</p>
-              </div>
+              {result.avertissement && (
+                <div className="flex items-start gap-2 px-3 py-2.5 rounded-xl border text-xs"
+                  style={{ borderColor: '#f59e0b', color: '#b45309', backgroundColor: 'rgba(245,158,11,0.10)' }}>
+                  <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+                  <span>{result.avertissement}</span>
+                </div>
+              )}
+              {result.variables_completees?.length > 0 && (
+                <div className="text-[11px] text-text-muted">
+                  <p className="flex items-center gap-1 font-medium"><Info className="w-3.5 h-3.5" />
+                    Variables complétées par la médiane ({result.variables_completees.length}) :</p>
+                  <p className="font-mono text-text-dim break-words">{result.variables_completees.join(', ')}</p>
+                </div>
+              )}
 
-              {/* CTA vers l'historique */}
-              <Button
-                variant="secondary"
-                size="md"
-                icon={FileText}
-                onClick={() => setActiveTab('history')}
-                className="w-full justify-center"
-              >
+              {raisons && (
+                <div className="space-y-2 pt-2 border-t border-border">
+                  <p className="text-xs font-semibold text-text-muted uppercase tracking-wider">
+                    Les 5 raisons principales (SHAP)
+                  </p>
+                  <BarresShap variables={raisons} />
+                </div>
+              )}
+
+              <p className="text-[10px] text-text-dim">Modèle : {result.version_modele}</p>
+
+              <Button variant="secondary" size="md" icon={FileText} onClick={() => setActiveTab('history')}
+                className="w-full justify-center">
                 <span>Voir dans l'historique</span>
                 <ChevronRight className="w-4 h-4 ml-auto" />
               </Button>
             </div>
           ) : (
-            /* En attente */
             <div className="card p-8 text-center space-y-4 animate-fade-in border-dashed">
               <div className="w-14 h-14 rounded-2xl bg-primary-light text-primary mx-auto flex items-center justify-center animate-float-subtle">
                 <Stethoscope className="w-7 h-7" />
@@ -263,26 +338,23 @@ export default function Predict({ setActiveTab }) {
               <div>
                 <h3 className="text-sm font-semibold text-text">En attente d'analyse</h3>
                 <p className="text-xs text-text-muted mt-1 leading-relaxed max-w-xs mx-auto">
-                  Remplissez le formulaire ou chargez un exemple pour voir le résultat ici.
+                  Remplissez le formulaire ou chargez un patient réel pour voir le résultat ici.
                 </p>
               </div>
             </div>
           )}
 
-          {/* Repères anatomopathologiques */}
-          <div className="card p-4 space-y-3">
-            <p className="text-xs font-semibold text-text-muted flex items-center gap-1.5">
-              <HelpCircle className="w-3.5 h-3.5 text-primary" />
-              Seuils de référence (WDBC)
-            </p>
-            <ul className="space-y-1.5 text-[11px] text-text-muted">
-              <li><span className="font-medium text-text">Rayon moyen</span> : bénin &lt;12 mm · malin &gt;16 mm</li>
-              <li><span className="font-medium text-text">Aire maximale</span> : bénin &lt;700 mm² · malin &gt;1100 mm²</li>
-              <li><span className="font-medium text-text">Rayon maximal</span> : seuil critique ~16.5 mm</li>
-            </ul>
-          </div>
+          {meta && (
+            <div className="card p-4 space-y-2 text-[11px] text-text-muted">
+              <p className="text-xs font-semibold flex items-center gap-1.5">
+                <Info className="w-3.5 h-3.5 text-primary" /> À propos du modèle
+              </p>
+              <p>Régression logistique (pipeline imputation médiane + RobustScaler + SMOTE), 40 variables,
+                seuil de décision {meta.seuil_utilise}.</p>
+              <p>Unité « z » : variable fournie centrée-réduite dans le jeu d'entraînement (pas d'unité physique).</p>
+            </div>
+          )}
         </div>
-
       </div>
     </div>
   );

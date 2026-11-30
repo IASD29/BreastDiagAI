@@ -9,7 +9,9 @@ async function handleResponse(response) {
     let errorDetail = 'Une erreur est survenue lors de la communication avec le serveur.';
     try {
       const errorData = await response.json();
-      if (errorData.detail) {
+      if (errorData.message) {
+        errorDetail = errorData.message;   // message 422 en français renvoyé par l'API
+      } else if (errorData.detail) {
         if (Array.isArray(errorData.detail)) {
           errorDetail = errorData.detail.map(d => `${d.loc ? d.loc.join('.') + ': ' : ''}${d.msg}`).join('\n');
         } else {
@@ -36,6 +38,26 @@ export const api = {
       },
       body: JSON.stringify(features),
     });
+    return handleResponse(response);
+  },
+
+  /**
+   * Explication SHAP : prédiction + top_k variables les plus influentes (rien n'est enregistré).
+   */
+  async explain(features, topK = 5) {
+    const response = await fetch(`${API_BASE_URL}/api/explain?top_k=${topK}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(features),
+    });
+    return handleResponse(response);
+  },
+
+  /**
+   * Les 40 variables du modèle : médiane du TRAIN, rang SHAP, seuil et version du modèle.
+   */
+  async getFeatures() {
+    const response = await fetch(`${API_BASE_URL}/api/features`);
     return handleResponse(response);
   },
 
