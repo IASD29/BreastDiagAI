@@ -1,0 +1,6 @@
+{
+  "type_explainer": "LinearExplainer",
+  "base_value_logodds": -11.13034439086914,
+  "n_lignes_expliquees": 10000,
+  "unite": "log-odds de malignité"
+}
