@@ -1,0 +1,107 @@
+{
+  "seuil_recommande": 0.5,
+  "nom": "defaut_0.5",
+  "regle": "plus bas des 3 seuils proposés (priorité au Recall), seuils choisis sur les probabilités out-of-fold du TRAIN (CV 5 folds), jamais sur le test ni sur Wisconsin",
+  "seuils_proposes": {
+    "defaut_0.5": 0.5,
+    "max_F1_validation": 0.53,
+    "recall_0.99_validation": 0.65
+  },
+  "validation_oof": {
+    "defaut_0.5": {
+      "recall": 0.9998214285714285,
+      "precision": 0.9972499483474755,
+      "f1": 0.9985340329075727,
+      "specificite": 0.9985153846153846,
+      "faux_negatifs": 25,
+      "faux_positifs": 386
+    },
+    "max_F1_validation": {
+      "recall": 0.9991,
+      "precision": 0.9990143701968403,
+      "f1": 0.9990571832635744,
+      "specificite": 0.9994692307692308,
+      "faux_negatifs": 126,
+      "faux_positifs": 138
+    },
+    "recall_0.99_validation": {
+      "recall": 0.9903785714285714,
+      "precision": 1.0,
+      "f1": 0.995166030869935,
+      "specificite": 1.0,
+      "faux_negatifs": 1347,
+      "faux_positifs": 0
+    }
+  },
+  "test_interne": {
+    "defaut_0.5": {
+      "recall": 0.9998,
+      "precision": 0.9978043912175649,
+      "f1": 0.9988011988011988,
+      "specificite": 0.9988153846153847,
+      "faux_negatifs": 7,
+      "faux_positifs": 77
+    },
+    "max_F1_validation": {
+      "recall": 0.9990571428571429,
+      "precision": 0.9991998856979568,
+      "f1": 0.9991285091792271,
+      "specificite": 0.9995692307692308,
+      "faux_negatifs": 33,
+      "faux_positifs": 28
+    },
+    "recall_0.99_validation": {
+      "recall": 0.9914285714285714,
+      "precision": 1.0,
+      "f1": 0.9956958393113343,
+      "specificite": 1.0,
+      "faux_negatifs": 300,
+      "faux_positifs": 0
+    }
+  },
+  "wisconsin": {
+    "defaut_0.5": {
+      "recall": 0.7594339622641509,
+      "precision": 0.9817073170731707,
+      "f1": 0.8563829787234043,
+      "specificite": 0.9915966386554622,
+      "faux_negatifs": 51,
+      "faux_positifs": 3,
+      "cancers_recuperes_vs_0.5": 0
+    },
+    "max_F1_validation": {
+      "recall": 0.7594339622641509,
+      "precision": 0.9817073170731707,
+      "f1": 0.8563829787234043,
+      "specificite": 0.9915966386554622,
+      "faux_negatifs": 51,
+      "faux_positifs": 3,
+      "cancers_recuperes_vs_0.5": 0
+    },
+    "recall_0.99_validation": {
+      "recall": 0.7547169811320755,
+      "precision": 0.9815950920245399,
+      "f1": 0.8533333333333334,
+      "specificite": 0.9915966386554622,
+      "faux_negatifs": 52,
+      "faux_positifs": 3,
+      "cancers_recuperes_vs_0.5": -1
+    }
+  },
+  "wisconsin_faux_negatifs_seuil_0.5": 51,
+  "wisconsin_a_posteriori_recall_0.99": "aucun seuil entre 0.01 et 0.99 n'atteint Recall >= 0.99 sur Wisconsin",
+  "wisconsin_meilleur_seuil_balaye": {
+    "seuil": 0.01,
+    "faux_negatifs": 46,
+    "faux_positifs": 7,
+    "cancers_recuperes_vs_0.5": 5,
+    "remarque": "information a posteriori, NON utilisable pour choisir le seuil"
+  },
+  "wisconsin_proba_des_cancers_rates_au_seuil_0.5": {
+    "n": 51,
+    "mediane": 7.618382036334026e-10,
+    "max": 0.14424040913581848,
+    "n_inferieur_0.01": 46
+  },
+  "remarque": "Le seuil recommandé est lu par l'API (app/backend/services/prediction_service.py)."
+}

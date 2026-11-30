@@ -1,0 +1,10 @@
+seuil_propose,seuil,jeu,recall,precision,f1,specificite,faux_negatifs,faux_positifs,cancers_recuperes_vs_0.5
+defaut_0.5,0.500000,validation (OOF TRAIN),0.999821,0.997250,0.998534,0.998515,25,386,
+defaut_0.5,0.500000,test interne,0.999800,0.997804,0.998801,0.998815,7,77,
+defaut_0.5,0.500000,Wisconsin,0.759434,0.981707,0.856383,0.991597,51,3,0.000000
+max_F1_validation,0.530000,validation (OOF TRAIN),0.999100,0.999014,0.999057,0.999469,126,138,
+max_F1_validation,0.530000,test interne,0.999057,0.999200,0.999129,0.999569,33,28,
+max_F1_validation,0.530000,Wisconsin,0.759434,0.981707,0.856383,0.991597,51,3,0.000000
+recall_0.99_validation,0.650000,validation (OOF TRAIN),0.990379,1.000000,0.995166,1.000000,1347,0,
+recall_0.99_validation,0.650000,test interne,0.991429,1.000000,0.995696,1.000000,300,0,
+recall_0.99_validation,0.650000,Wisconsin,0.754717,0.981595,0.853333,0.991597,52,3,-1.000000
