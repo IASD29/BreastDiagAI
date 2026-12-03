@@ -146,24 +146,38 @@ def get_models() -> dict:
             class_weight="balanced", max_iter=1000, random_state=RANDOM_STATE
         ),
         "Arbre de Décision": DecisionTreeClassifier(
-            class_weight="balanced", max_depth=12, min_samples_leaf=20,
+            class_weight="balanced",
+            max_depth=12,
+            min_samples_leaf=20,
             random_state=RANDOM_STATE,
         ),
         "Random Forest": RandomForestClassifier(
-            n_estimators=100, class_weight="balanced", max_depth=20,
-            min_samples_leaf=5, n_jobs=-1, random_state=RANDOM_STATE,
+            n_estimators=100,
+            class_weight="balanced",
+            max_depth=20,
+            min_samples_leaf=5,
+            n_jobs=-1,
+            random_state=RANDOM_STATE,
         ),
         # XGBoost n'a pas de class_weight : l'équivalent est scale_pos_weight.
         # Après SMOTE les classes sont à 50/50, donc scale_pos_weight = 1 (défaut).
         "XGBoost": XGBClassifier(
-            n_estimators=300, max_depth=6, learning_rate=0.1, subsample=0.8,
-            colsample_bytree=0.8, tree_method="hist", eval_metric="logloss",
-            n_jobs=-1, random_state=RANDOM_STATE,
+            n_estimators=300,
+            max_depth=6,
+            learning_rate=0.1,
+            subsample=0.8,
+            colsample_bytree=0.8,
+            tree_method="hist",
+            eval_metric="logloss",
+            n_jobs=-1,
+            random_state=RANDOM_STATE,
         ),
         # AdaBoost n'a pas de class_weight : il est porté par l'arbre de base.
         "AdaBoost": AdaBoostClassifier(
             estimator=DecisionTreeClassifier(max_depth=1, class_weight="balanced"),
-            n_estimators=200, learning_rate=0.5, random_state=RANDOM_STATE,
+            n_estimators=200,
+            learning_rate=0.5,
+            random_state=RANDOM_STATE,
         ),
     }
 
@@ -191,8 +205,13 @@ def run_cross_validation(X_train, y_train, models: dict | None = None) -> pd.Dat
         logger.info(f"=== CV {N_FOLDS} folds : {name} ===")
         t0 = time.time()
         scores = cross_validate(
-            build_pipeline(X_train, model), X_train, y_train,
-            cv=cv, scoring=SCORING, n_jobs=1, return_train_score=False,
+            build_pipeline(X_train, model),
+            X_train,
+            y_train,
+            cv=cv,
+            scoring=SCORING,
+            n_jobs=1,
+            return_train_score=False,
         )
         elapsed = time.time() - t0
         row = {"modele": name}
@@ -208,9 +227,9 @@ def run_cross_validation(X_train, y_train, models: dict | None = None) -> pd.Dat
         )
     results = pd.DataFrame(rows)
     # Classement : Recall décroissant, ROC-AUC en départage
-    results = results.sort_values(
-        by=["recall_moyen", "roc_auc_moyen"], ascending=False
-    ).reset_index(drop=True)
+    results = results.sort_values(by=["recall_moyen", "roc_auc_moyen"], ascending=False).reset_index(
+        drop=True
+    )
     return results
 
 
@@ -243,12 +262,15 @@ def fit_and_evaluate(name, X_train, y_train, X_test, y_test):
     for k in ["recall", "roc_auc", "precision", "f1", "accuracy"]:
         logger.info(f"  {k:9s} : {metrics[k]:.4f}")
     logger.info(f"  matrice de confusion [[TN, FP], [FN, TP]] : {metrics['confusion_matrix']}")
-    logger.info("\n" + classification_report(y_test, y_pred, target_names=["Bénin (0)", "Malin (1)"], digits=4))
+    logger.info(
+        "\n" + classification_report(y_test, y_pred, target_names=["Bénin (0)", "Malin (1)"], digits=4)
+    )
     return pipeline, metrics
 
 
-def warn_if_scores_too_high(metrics: dict, X_train: pd.DataFrame, y_train: pd.Series,
-                            threshold: float = 0.99) -> None:
+def warn_if_scores_too_high(
+    metrics: dict, X_train: pd.DataFrame, y_train: pd.Series, threshold: float = 0.99
+) -> None:
     """Signale dans le log des scores anormalement élevés et leur cause probable.
 
     N'entraîne aucun modèle et ne modifie aucun résultat : calcule seulement l'AUC
@@ -264,9 +286,13 @@ def warn_if_scores_too_high(metrics: dict, X_train: pd.DataFrame, y_train: pd.Se
     top, top_auc = max(aucs.items(), key=lambda kv: kv[1])
     logger.warning("=== AVERTISSEMENT : SCORES TRÈS ÉLEVÉS (>= %.2f) ===", threshold)
     logger.warning("  Recall test = %.4f | ROC-AUC test = %.6f", metrics["recall"], metrics["roc_auc"])
-    logger.warning("  Feature la plus séparatrice seule : '%s' (AUC univariée = %.6f sur le TRAIN)", top, top_auc)
+    logger.warning(
+        "  Feature la plus séparatrice seule : '%s' (AUC univariée = %.6f sur le TRAIN)", top, top_auc
+    )
     logger.warning("  Des scores proches de 1 doivent faire vérifier l'absence de fuite de données :")
-    logger.warning("  lancer  python src/check_leakage.py --input <csv> --model results/models/best_model.joblib")
+    logger.warning(
+        "  lancer  python src/check_leakage.py --input <csv> --model results/models/best_model.joblib"
+    )
     logger.warning("  Si aucune fuite n'est trouvée, la cause est le dataset lui-même (classes presque")
     logger.warning("  séparables par une seule variable, dataset vraisemblablement synthétique).")
     logger.warning("  Projet académique : résultat acceptable s'il est expliqué ; il ne garantit pas")
@@ -291,10 +317,12 @@ def export(pipeline, results: pd.DataFrame, metrics: dict, output_dir: str | Pat
 # ----------------------------------------------------------------------
 def main() -> None:
     parser = argparse.ArgumentParser(description="Benchmark de 5 modèles + SMOTE (BreastDiagAI)")
-    parser.add_argument("--input", default="data/processed/breast_cancer_cleaned.csv",
-                        help="Chemin du dataset nettoyé")
-    parser.add_argument("--output-dir", default="results/models",
-                        help="Dossier de sortie du modèle et des résultats")
+    parser.add_argument(
+        "--input", default="data/processed/breast_cancer_cleaned.csv", help="Chemin du dataset nettoyé"
+    )
+    parser.add_argument(
+        "--output-dir", default="results/models", help="Dossier de sortie du modèle et des résultats"
+    )
     args = parser.parse_args()
 
     t0 = time.time()

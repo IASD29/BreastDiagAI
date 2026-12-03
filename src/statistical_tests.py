@@ -225,9 +225,12 @@ def mann_whitney_u(
     ]
     result = pd.DataFrame(records, columns=columns)
     if not result.empty:
-        result = result.assign(_abs_r=result["rank_biserial_r"].abs()).sort_values(
-            by=["p_value", "_abs_r"], ascending=[True, False]
-        ).drop(columns=["_abs_r"]).reset_index(drop=True)
+        result = (
+            result.assign(_abs_r=result["rank_biserial_r"].abs())
+            .sort_values(by=["p_value", "_abs_r"], ascending=[True, False])
+            .drop(columns=["_abs_r"])
+            .reset_index(drop=True)
+        )
     return result
 
 
@@ -337,7 +340,9 @@ def anova_kruskal(
     ]
     result = pd.DataFrame(records, columns=columns)
     if not result.empty:
-        result = result.sort_values(by=["p_value", "statistic"], ascending=[True, False]).reset_index(drop=True)
+        result = result.sort_values(by=["p_value", "statistic"], ascending=[True, False]).reset_index(
+            drop=True
+        )
     return result
 
 
@@ -424,5 +429,7 @@ def chi2_independence(
 
     result = pd.DataFrame(records, columns=columns)
     if not result.empty:
-        result = result.sort_values(by=["p_value", "cramers_v"], ascending=[True, False]).reset_index(drop=True)
+        result = result.sort_values(by=["p_value", "cramers_v"], ascending=[True, False]).reset_index(
+            drop=True
+        )
     return result

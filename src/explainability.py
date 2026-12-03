@@ -60,7 +60,9 @@ ROOT = Path(__file__).resolve().parents[1]
 # Si les scripts sont dans le dépôt BreastDiagAI (src/), le dépôt est ROOT ; sinon le livrable
 # autonome IASD08 cherche le dépôt cloné à côté (../../../BreastDiagAI).
 _DANS_DEPOT = (ROOT / "results" / "models" / "best_model.joblib").is_file()
-DEFAULT_REPO = Path(os.environ.get("BREASTDIAG_REPO", ROOT if _DANS_DEPOT else ROOT.parents[2] / "BreastDiagAI"))
+DEFAULT_REPO = Path(
+    os.environ.get("BREASTDIAG_REPO", ROOT if _DANS_DEPOT else ROOT.parents[2] / "BreastDiagAI")
+)
 DEFAULT_DATA = os.environ.get("BREASTDIAG_DATA")
 DEFAULT_OUT = ROOT / "results" / "explainability"
 
@@ -92,19 +94,24 @@ def verifier_fichier(p: str | Path, description: str, aide: str = "") -> Path:
 
 def resoudre_chemin_donnees(repo: Path, data: str | Path | None) -> Path:
     """Détermine le CSV nettoyé : --data, sinon variable BREASTDIAG_DATA, sinon
-    ``<repo>/data/processed/breast_cancer_cleaned.csv``, sinon ``../../fdd/breast_cancer_cleaned.csv`` (relatif au livrable autonome)."""
+    ``<repo>/data/processed/breast_cancer_cleaned.csv``, sinon ``../../fdd/breast_cancer_cleaned.csv``
+    (relatif au livrable autonome).
+    """
     if data:  # chemin donné explicitement : il doit exister
         return verifier_fichier(data, "Dataset nettoyé (option --data)")
-    candidats = [DEFAULT_DATA,
-                 repo / "data" / "processed" / "breast_cancer_cleaned.csv",
-                 ROOT.parents[1] / "fdd" / "breast_cancer_cleaned.csv"]
+    candidats = [
+        DEFAULT_DATA,
+        repo / "data" / "processed" / "breast_cancer_cleaned.csv",
+        ROOT.parents[1] / "fdd" / "breast_cancer_cleaned.csv",
+    ]
     for c in candidats:
         if c and Path(c).is_file():
             return Path(c)
     raise FichierManquantError(
         "Dataset nettoyé breast_cancer_cleaned.csv introuvable.\n"
         "  -> Le passer avec --data <chemin> (il n'est pas versionné dans le dépôt : "
-        "voir data/processed/README.md pour le régénérer).")
+        "voir data/processed/README.md pour le régénérer)."
+    )
 
 
 # ----------------------------------------------------------------------
@@ -121,9 +128,11 @@ def load_model(repo: str | Path):
     ------
     Le pipeline imblearn (preprocess -> smote -> model), non modifié.
     """
-    path = verifier_fichier(Path(repo) / "results" / "models" / "best_model.joblib",
-                            "Modèle best_model.joblib",
-                            "lancer d'abord  python src/train_model.py  dans le dépôt")
+    path = verifier_fichier(
+        Path(repo) / "results" / "models" / "best_model.joblib",
+        "Modèle best_model.joblib",
+        "lancer d'abord  python src/train_model.py  dans le dépôt",
+    )
     pipe = joblib.load(path)
     print(f"Modèle chargé : {chemin_affiche(path)}")
     print("  Étapes du pipeline :", " -> ".join(f"{n} ({type(s).__name__})" for n, s in pipe.steps))
@@ -132,8 +141,9 @@ def load_model(repo: str | Path):
 
 def load_test_metrics(repo: str | Path) -> dict:
     """Charge ``results/models/test_metrics.json`` (métriques internes de référence)."""
-    path = verifier_fichier(Path(repo) / "results" / "models" / "test_metrics.json",
-                            "Fichier test_metrics.json")
+    path = verifier_fichier(
+        Path(repo) / "results" / "models" / "test_metrics.json", "Fichier test_metrics.json"
+    )
     with open(path, encoding="utf-8") as f:
         return json.load(f)
 
@@ -159,9 +169,12 @@ def load_test_data(data_path: str | Path):
     y = df[TARGET_COL].astype(int)
     del df
     X_train, X_test, y_train, y_test = train_test_split(
-        X, y, test_size=TEST_SIZE, stratify=y, random_state=RANDOM_STATE)
-    print(f"Données : {len(X):,} lignes x {X.shape[1]} variables | "
-          f"TRAIN {X_train.shape} | TEST {X_test.shape}")
+        X, y, test_size=TEST_SIZE, stratify=y, random_state=RANDOM_STATE
+    )
+    print(
+        f"Données : {len(X):,} lignes x {X.shape[1]} variables | "
+        f"TRAIN {X_train.shape} | TEST {X_test.shape}"
+    )
     return X_train, X_test, y_train, y_test
 
 
@@ -174,8 +187,10 @@ def verifier_reproduction(pipe, X_test, y_test, test_metrics: dict) -> np.ndarra
     pred = (proba >= 0.5).astype(int)
     cm = confusion_matrix(y_test, pred).tolist()
     ok = cm == test_metrics.get("confusion_matrix")
-    print(f"Matrice de confusion recalculée {cm} | référence {test_metrics.get('confusion_matrix')} "
-          f"-> split reproduit à l'identique : {ok}")
+    print(
+        f"Matrice de confusion recalculée {cm} | référence {test_metrics.get('confusion_matrix')} "
+        f"-> split reproduit à l'identique : {ok}"
+    )
     if not ok:
         print("  ATTENTION : le split ou le modèle diffère de celui de train_model.py.")
     return proba
@@ -192,8 +207,9 @@ def split_pipeline(pipe):
 # ----------------------------------------------------------------------
 # 2. CALCUL SHAP
 # ----------------------------------------------------------------------
-def compute_shap_values(pipe, X_train, X_test, y_test, n_background: int = 150,
-                        n_explain: int = 10000, seed: int = RANDOM_STATE) -> dict:
+def compute_shap_values(
+    pipe, X_train, X_test, y_test, n_background: int = 150, n_explain: int = 10000, seed: int = RANDOM_STATE
+) -> dict:
     """Calcule les valeurs SHAP du classifieur sur un échantillon stratifié du test.
 
     * Le préprocesseur (imputer + RobustScaler, ajusté sur le TRAIN) transforme les données ;
@@ -217,17 +233,23 @@ def compute_shap_values(pipe, X_train, X_test, y_test, n_background: int = 150,
     background = pre.transform(X_train.iloc[bg_idx])
 
     if n_explain and n_explain < len(X_test):
-        X_exp, _, y_exp, _ = train_test_split(X_test, y_test, train_size=n_explain,
-                                              stratify=y_test, random_state=seed)
+        X_exp, _, y_exp, _ = train_test_split(
+            X_test, y_test, train_size=n_explain, stratify=y_test, random_state=seed
+        )
     else:
         X_exp, y_exp = X_test, y_test
     X_exp_t = pre.transform(X_exp)
 
     nom = type(clf).__name__
     if hasattr(clf, "coef_"):
-        explainer = shap.LinearExplainer(clf, shap.maskers.Independent(background, max_samples=len(background)))
+        explainer = shap.LinearExplainer(
+            clf, shap.maskers.Independent(background, max_samples=len(background))
+        )
         kind = "LinearExplainer"
-    elif any(k in nom for k in ("Tree", "Forest", "XGB", "LGBM", "GradientBoosting", "Boost")) and "Ada" not in nom:
+    elif (
+        any(k in nom for k in ("Tree", "Forest", "XGB", "LGBM", "GradientBoosting", "Boost"))
+        and "Ada" not in nom
+    ):
         explainer = shap.TreeExplainer(clf, data=background, model_output="raw")
         kind = "TreeExplainer"
     else:
@@ -237,8 +259,10 @@ def compute_shap_values(pipe, X_train, X_test, y_test, n_background: int = 150,
         if len(X_exp_t) > 300:  # Kernel SHAP est très coûteux
             X_exp, y_exp = X_exp.iloc[:300], y_exp.iloc[:300]
             X_exp_t = X_exp_t[:300]
-    print(f"Classifieur : {nom} -> {kind} | fond = {len(background)} lignes du TRAIN | "
-          f"lignes expliquées = {len(X_exp_t):,}")
+    print(
+        f"Classifieur : {nom} -> {kind} | fond = {len(background)} lignes du TRAIN | "
+        f"lignes expliquées = {len(X_exp_t):,}"
+    )
 
     values = np.asarray(explainer.shap_values(X_exp_t))
     if values.ndim == 3:  # (n, p, classes) : on garde la classe « malin »
@@ -275,9 +299,15 @@ def shap_for_rows(res: dict, X_rows: pd.DataFrame) -> np.ndarray:
 UNITE = "valeur SHAP (log-odds de malignité)"
 
 
-TRADUCTIONS = {"High": "Élevée", "Low": "Faible", "higher": "vers malin", "lower": "vers bénin",
-               "base value": "valeur de base", "other features": "autres variables",
-               "Feature value": "Valeur de la variable"}
+TRADUCTIONS = {
+    "High": "Élevée",
+    "Low": "Faible",
+    "higher": "vers malin",
+    "lower": "vers bénin",
+    "base value": "valeur de base",
+    "other features": "autres variables",
+    "Feature value": "Valeur de la variable",
+}
 NOM_CLASSE = {"malin": "malin", "benin": "bénin"}
 
 
@@ -312,14 +342,22 @@ def _save(fig, out: Path, name: str) -> Path:
 def plot_summary(res: dict, out: Path, max_display: int = 20) -> Path:
     """Beeswarm SHAP : chaque point est un patient ; couleur = valeur de la variable."""
     import shap
-    shap.summary_plot(res["shap"].values, res["X_raw"], max_display=max_display, show=False,
-                      color_bar_label="Valeur de la variable (bleu = faible, rouge = élevée)")
+
+    shap.summary_plot(
+        res["shap"].values,
+        res["X_raw"],
+        max_display=max_display,
+        show=False,
+        color_bar_label="Valeur de la variable (bleu = faible, rouge = élevée)",
+    )
     fig = plt.gcf()
     fig.set_size_inches(9, 8)
     ax = plt.gca() if len(fig.axes) == 1 else fig.axes[0]
     ax.set_xlabel(f"Impact sur la prédiction — {UNITE}")
-    ax.set_title(f"Résumé SHAP — {max_display} variables les plus influentes\n"
-                 f"({len(res['shap']):,} patients du jeu de test, positif = vers « malin »)")
+    ax.set_title(
+        f"Résumé SHAP — {max_display} variables les plus influentes\n"
+        f"({len(res['shap']):,} patients du jeu de test, positif = vers « malin »)"
+    )
     return _save(fig, out, "shap_summary.png")
 
 
@@ -333,7 +371,7 @@ def plot_bar(res: dict, out: Path, max_display: int = 20) -> Path:
     ax.set_xlabel("Moyenne de |valeur SHAP| (log-odds)")
     ax.set_ylabel("Variable")
     ax.set_title(f"Importance globale SHAP — {max_display} premières variables")
-    ax.grid(axis="x", alpha=.3)
+    ax.grid(axis="x", alpha=0.3)
     return _save(fig, out, "shap_bar.png")
 
 
@@ -344,17 +382,25 @@ def patients_les_plus_surs(proba_test: np.ndarray, y_test: pd.Series) -> dict:
     pred = (proba_test >= 0.5).astype(int)
     mal = np.where((y == 1) & (pred == 1))[0]
     ben = np.where((y == 0) & (pred == 0))[0]
-    return {"malin": int(mal[np.argmax(proba_test[mal])]),
-            "benin": int(ben[np.argmin(proba_test[ben])])}
+    return {"malin": int(mal[np.argmax(proba_test[mal])]), "benin": int(ben[np.argmin(proba_test[ben])])}
 
 
-def plot_force(res: dict, x_row: pd.Series, shap_row: np.ndarray, proba: float,
-               classe: str, out: Path) -> Path:
+def plot_force(
+    res: dict, x_row: pd.Series, shap_row: np.ndarray, proba: float, classe: str, out: Path
+) -> Path:
     """Force plot (matplotlib=True) d'un patient : contributions qui poussent vers malin / bénin."""
     import shap
-    shap.force_plot(res["base_value"], shap_row, x_row.round(2).values,
-                    feature_names=list(x_row.index), matplotlib=True, show=False,
-                    text_rotation=20, contribution_threshold=0.03)
+
+    shap.force_plot(
+        res["base_value"],
+        shap_row,
+        x_row.round(2).values,
+        feature_names=list(x_row.index),
+        matplotlib=True,
+        show=False,
+        text_rotation=20,
+        contribution_threshold=0.03,
+    )
     fig = plt.gcf()
     # La légende interne « higher ⇄ lower » de shap se chevauche : on la masque,
     # le sous-titre explique les couleurs.
@@ -362,41 +408,62 @@ def plot_force(res: dict, x_row: pd.Series, shap_row: np.ndarray, proba: float,
         if t.get_text().strip() in ("higher", "lower") or "arrow" in t.get_text():
             t.set_visible(False)
     score = res["base_value"] + shap_row.sum()
-    fig.suptitle(f"Force plot SHAP — patient {NOM_CLASSE[classe]} le plus sûr du test\n"
-                 f"score f(x) = {score:.2f} log-odds, P(malin) {format_proba(proba)} ; "
-                 f"rouge = pousse vers malin, bleu = vers bénin", y=1.35, fontsize=12)
+    fig.suptitle(
+        f"Force plot SHAP — patient {NOM_CLASSE[classe]} le plus sûr du test\n"
+        f"score f(x) = {score:.2f} log-odds, P(malin) {format_proba(proba)} ; "
+        f"rouge = pousse vers malin, bleu = vers bénin",
+        y=1.35,
+        fontsize=12,
+    )
     return _save(fig, out, f"shap_force_{classe}.png")
 
 
-def plot_waterfall(res: dict, x_row: pd.Series, shap_row: np.ndarray, proba: float,
-                   classe: str, out: Path, max_display: int = 12) -> Path:
+def plot_waterfall(
+    res: dict,
+    x_row: pd.Series,
+    shap_row: np.ndarray,
+    proba: float,
+    classe: str,
+    out: Path,
+    max_display: int = 12,
+) -> Path:
     """Waterfall plot d'un patient : du score moyen E[f(X)] à la sortie f(x), variable par variable."""
     import shap
-    exp = shap.Explanation(values=shap_row, base_values=res["base_value"],
-                           data=x_row.round(2).values, feature_names=list(x_row.index))
+
+    exp = shap.Explanation(
+        values=shap_row,
+        base_values=res["base_value"],
+        data=x_row.round(2).values,
+        feature_names=list(x_row.index),
+    )
     shap.plots.waterfall(exp, max_display=max_display, show=False)
     fig = plt.gcf()
     fig.set_size_inches(9, 7)
     ax = fig.axes[0]
     ax.set_xlabel(f"Sortie du modèle — {UNITE}\nE[f(X)] = score moyen du fond, f(x) = score du patient")
-    ax.set_title(f"Waterfall SHAP — patient {NOM_CLASSE[classe]} le plus sûr du test "
-                 f"(P(malin) {format_proba(proba)})")
+    ax.set_title(
+        f"Waterfall SHAP — patient {NOM_CLASSE[classe]} le plus sûr du test "
+        f"(P(malin) {format_proba(proba)})"
+    )
     return _save(fig, out, f"shap_waterfall_{classe}.png")
 
 
 def plot_dependence(res: dict, out: Path, top: int = 3) -> Path:
     """Dependence plots des ``top`` variables principales (valeur d'origine vs SHAP)."""
     import shap
+
     order = res["shap"].abs().mean().sort_values(ascending=False).index[:top]
     fig, axes = plt.subplots(1, top, figsize=(6 * top, 5))
-    for ax, feat in zip(np.atleast_1d(axes), order):
-        shap.dependence_plot(feat, res["shap"].values, res["X_raw"], ax=ax, show=False,
-                             interaction_index="auto")
+    for ax, feat in zip(np.atleast_1d(axes), order, strict=False):
+        shap.dependence_plot(
+            feat, res["shap"].values, res["X_raw"], ax=ax, show=False, interaction_index="auto"
+        )
         ax.set_xlabel(f"{feat} (valeur d'origine)")
         ax.set_ylabel(f"SHAP de {feat} (log-odds)")
         ax.set_title(f"Dépendance SHAP — {feat}")
-    fig.suptitle("Dependence plots des 3 variables principales "
-                 "(couleur = variable la plus en interaction)", y=1.02)
+    fig.suptitle(
+        "Dependence plots des 3 variables principales " "(couleur = variable la plus en interaction)", y=1.02
+    )
     fig.tight_layout()
     return _save(fig, out, "shap_dependence_top3.png")
 
@@ -409,8 +476,12 @@ def save_shap_values(res: dict, out: Path) -> Path:
     df.index.name = "index_dataset"
     path = out / "shap_values.csv"
     df.to_csv(path, float_format="%.6g")
-    meta = {"type_explainer": res["type_explainer"], "base_value_logodds": res["base_value"],
-            "n_lignes_expliquees": len(df), "unite": "log-odds de malignité"}
+    meta = {
+        "type_explainer": res["type_explainer"],
+        "base_value_logodds": res["base_value"],
+        "n_lignes_expliquees": len(df),
+        "unite": "log-odds de malignité",
+    }
     with open(out / "shap_meta.json", "w", encoding="utf-8") as f:
         json.dump(meta, f, indent=2, ensure_ascii=False)
     print(f"  -> {chemin_affiche(path)} ({len(df):,} lignes)")
@@ -426,8 +497,12 @@ def parse_args(argv=None):
     p.add_argument("--data", default=None, help="CSV nettoyé (breast_cancer_cleaned.csv)")
     p.add_argument("--out", default=str(DEFAULT_OUT), help="Dossier de sortie des figures")
     p.add_argument("--n-background", type=int, default=150, help="Taille du fond SHAP (100 à 200)")
-    p.add_argument("--n-explain", type=int, default=10000,
-                   help="Nombre de patients du test expliqués (échantillon stratifié ; 0 = tout le test)")
+    p.add_argument(
+        "--n-explain",
+        type=int,
+        default=10000,
+        help="Nombre de patients du test expliqués (échantillon stratifié ; 0 = tout le test)",
+    )
     p.add_argument("--seed", type=int, default=RANDOM_STATE, help="Graine aléatoire")
     return p.parse_args(argv)
 
@@ -460,8 +535,10 @@ def main(argv=None) -> int:
         x_row = X_test.iloc[[i]]
         sv = shap_for_rows(res, x_row)[0]
         xr = x_row.iloc[0].astype(np.float64)
-        print(f"  Patient {classe} le plus sûr : index dataset {X_test.index[i]} | "
-              f"P(malin) = {proba_test[i]:.3e}")
+        print(
+            f"  Patient {classe} le plus sûr : index dataset {X_test.index[i]} | "
+            f"P(malin) = {proba_test[i]:.3e}"
+        )
         plot_force(res, xr, sv, proba_test[i], classe, out)
         plot_waterfall(res, xr, sv, proba_test[i], classe, out)
     plot_dependence(res, out)

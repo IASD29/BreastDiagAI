@@ -3,12 +3,24 @@
 import time
 
 import pytest
-
 from schemas.prediction import FEATURES
 
-CLES_HISTORIQUES = {"diagnosis", "confidence", "risk_level", "probability_malignant", "explanation", "disclaimer"}
-CLES_NOUVELLES = {"classe", "probabilite_malin", "seuil_utilise", "version_modele", "variables_completees",
-                  "avertissement"}
+CLES_HISTORIQUES = {
+    "diagnosis",
+    "confidence",
+    "risk_level",
+    "probability_malignant",
+    "explanation",
+    "disclaimer",
+}
+CLES_NOUVELLES = {
+    "classe",
+    "probabilite_malin",
+    "seuil_utilise",
+    "version_modele",
+    "variables_completees",
+    "avertissement",
+}
 
 
 def test_health(client):
@@ -86,7 +98,7 @@ def test_variable_manquante_completee(client, payload_benin):
     assert r.status_code == 201
     res = r.json()["result"]
     assert res["variables_completees"] == ["radius_worst"]
-    assert res["avertissement"] is None            # <= 10 variables manquantes : pas d'avertissement
+    assert res["avertissement"] is None  # <= 10 variables manquantes : pas d'avertissement
     assert res["classe"] in ("benin", "malin")
 
 
@@ -141,7 +153,7 @@ def test_payload_vide_422_area_worst(client):
     assert r.status_code == 422
     msg = r.json()["message"]
     assert MESSAGE_AREA in msg
-    assert "manquante" not in msg   # les 39 autres sont facultatives : seule area_worst est signalée
+    assert "manquante" not in msg  # les 39 autres sont facultatives : seule area_worst est signalée
     assert client.post("/api/explain", json={}).status_code == 422
 
 

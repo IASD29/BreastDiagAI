@@ -31,7 +31,7 @@ from pathlib import Path
 import joblib
 import numpy as np
 import pandas as pd
-from sklearn.compose import ColumnTransformer, make_column_transformer
+from sklearn.compose import ColumnTransformer
 from sklearn.impute import SimpleImputer
 from sklearn.model_selection import train_test_split
 from sklearn.pipeline import Pipeline
@@ -79,9 +79,7 @@ def load_dataset(path: str | Path) -> pd.DataFrame:
     logger.info(f"Chargement du dataset : {file_path.name} ...")
     df = pd.read_csv(file_path)
     elapsed = time.time() - t0
-    logger.info(
-        f"Chargement terminé en {elapsed:.2f}s : {df.shape[0]:,} lignes x {df.shape[1]} colonnes"
-    )
+    logger.info(f"Chargement terminé en {elapsed:.2f}s : {df.shape[0]:,} lignes x {df.shape[1]} colonnes")
 
     # Vérification des NaN
     total_nan = df.isna().sum().sum()
@@ -140,7 +138,9 @@ def split_train_test(
     )
     elapsed = time.time() - t0
 
-    logger.info(f"Découpage réalisé en {elapsed:.3f}s (random_state={random_state}, test_size={test_size:.2f})")
+    logger.info(
+        f"Découpage réalisé en {elapsed:.3f}s (random_state={random_state}, test_size={test_size:.2f})"
+    )
     logger.info(f"  Ensemble TRAIN : X_train={X_train.shape}, y_train={y_train.shape}")
     logger.info(f"  Ensemble TEST  : X_test={X_test.shape}, y_test={y_test.shape}")
 
@@ -163,9 +163,7 @@ def split_train_test(
 # ----------------------------------------------------------------------
 # 4. ENCODAGE DE LA VARIABLE CIBLE (LabelEncoder)
 # ----------------------------------------------------------------------
-def encode_target(
-    y_train: pd.Series, y_test: pd.Series
-) -> tuple[pd.Series, pd.Series, LabelEncoder]:
+def encode_target(y_train: pd.Series, y_test: pd.Series) -> tuple[pd.Series, pd.Series, LabelEncoder]:
     """
     Encode la variable cible avec LabelEncoder (ajusté sur le TRAIN uniquement).
     """
@@ -188,9 +186,7 @@ def encode_target(
 # ----------------------------------------------------------------------
 # 5. COMPARAISON PRÉALABLE DES SCALERS
 # ----------------------------------------------------------------------
-def compare_scalers(
-    X_train: pd.DataFrame, sample_cols: list[str] | None = None
-) -> None:
+def compare_scalers(X_train: pd.DataFrame, sample_cols: list[str] | None = None) -> None:
     """
     Compare brièvement le comportement de RobustScaler, StandardScaler et
     MinMaxScaler sur un sous-ensemble de variables clés présentant des outliers.
@@ -222,7 +218,8 @@ def compare_scalers(
         logger.info(
             f"  Min: {raw_series.min():.3f} | Max: {raw_series.max():.3f} | "
             f"Moyenne: {raw_series.mean():.3f} | Médiane: {raw_series.median():.3f} | "
-            f"Écart-type: {raw_series.std():.3f} | IQR: {(raw_series.quantile(0.75) - raw_series.quantile(0.25)):.3f}"
+            f"Écart-type: {raw_series.std():.3f} | "
+            f"IQR: {(raw_series.quantile(0.75) - raw_series.quantile(0.25)):.3f}"
         )
 
         for name, scaler in scalers.items():
@@ -237,10 +234,12 @@ def compare_scalers(
 
     logger.info(">>> CHOIX DU SCALER : RobustScaler retenu.")
     logger.info(
-        "    Justification : En présence d'outliers documentés lors du nettoyage (jusqu'à 1.78% sur area_worst), "
-        "StandardScaler compresse excessivement les données non aberrantes à cause de la variance gonflée, "
+        "    Justification : En présence d'outliers documentés lors du nettoyage "
+        "(jusqu'à 1.78% sur area_worst), StandardScaler compresse excessivement les données "
+        "non aberrantes à cause de la variance gonflée, "
         "et MinMaxScaler est totalement écrasé par les extremums. "
-        "RobustScaler utilise la médiane et l'IQR (interquartile), restant ainsi insensible aux valeurs aberrantes."
+        "RobustScaler utilise la médiane et l'IQR (interquartile), "
+        "restant ainsi insensible aux valeurs aberrantes."
     )
 
 
@@ -339,12 +338,8 @@ def apply_preprocessing(
         feature_names = list(numerical_cols)
 
     # Conversion en DataFrames pandas avec types optimisés
-    X_train_clean = pd.DataFrame(
-        X_train_transformed, columns=feature_names, index=X_train.index
-    )
-    X_test_clean = pd.DataFrame(
-        X_test_transformed, columns=feature_names, index=X_test.index
-    )
+    X_train_clean = pd.DataFrame(X_train_transformed, columns=feature_names, index=X_train.index)
+    X_test_clean = pd.DataFrame(X_test_transformed, columns=feature_names, index=X_test.index)
 
     logger.info(f"Forme finale X_train_clean : {X_train_clean.shape}")
     logger.info(f"Forme finale X_test_clean  : {X_test_clean.shape}")

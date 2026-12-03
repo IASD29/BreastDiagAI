@@ -33,14 +33,16 @@ import pandas as pd
 
 logger = logging.getLogger("breastdiagai.prediction")
 
-ROOT = Path(__file__).resolve().parents[3]          # racine du livrable (ou du dépôt)
+ROOT = Path(__file__).resolve().parents[3]  # racine du livrable (ou du dépôt)
 _DANS_DEPOT = (ROOT / "results" / "models" / "best_model.joblib").is_file()
 REPO = Path(os.environ.get("BREASTDIAG_REPO", ROOT if _DANS_DEPOT else ROOT.parents[2] / "BreastDiagAI"))
 
-DISCLAIMER = ("Cet outil est une aide à la décision et ne remplace en aucun cas un avis ou un diagnostic "
-              "médical officiel établi par un professionnel de santé.")
+DISCLAIMER = (
+    "Cet outil est une aide à la décision et ne remplace en aucun cas un avis ou un diagnostic "
+    "médical officiel établi par un professionnel de santé."
+)
 SEUIL_DEFAUT = 0.5
-SEUIL_AVERTISSEMENT = 10   # au-delà de 10 variables complétées, la réponse contient un avertissement
+SEUIL_AVERTISSEMENT = 10  # au-delà de 10 variables complétées, la réponse contient un avertissement
 
 
 def _chemin(env: str, *candidats: Path) -> Path:
@@ -61,13 +63,19 @@ def threshold_path() -> Path:
 
 
 def top_features_path() -> Path:
-    return _chemin("TOP_FEATURES_PATH", REPO / "results" / "explainability" / "top_features.csv",
-                   ROOT / "results" / "explainability" / "top_features.csv")
+    return _chemin(
+        "TOP_FEATURES_PATH",
+        REPO / "results" / "explainability" / "top_features.csv",
+        ROOT / "results" / "explainability" / "top_features.csv",
+    )
 
 
 def background_path() -> Path:
-    return _chemin("SHAP_BACKGROUND_PATH", ROOT / "results" / "models" / "shap_background.csv",
-                   REPO / "results" / "models" / "shap_background.csv")
+    return _chemin(
+        "SHAP_BACKGROUND_PATH",
+        ROOT / "results" / "models" / "shap_background.csv",
+        REPO / "results" / "models" / "shap_background.csv",
+    )
 
 
 class ModelNotLoadedError(RuntimeError):
@@ -107,15 +115,21 @@ class ModelService:
                 self.pipe, self.pre, self.clf = pipe, steps["preprocess"], steps["model"]
                 self.features = list(self.pre.get_feature_names_out())
                 imputer = self.pre.named_transformers_["num"].named_steps["imputer"]
-                self.medianes = {f: float(v) for f, v in zip(self.features, imputer.statistics_)}
+                self.medianes = {
+                    f: float(v) for f, v in zip(self.features, imputer.statistics_, strict=False)
+                }
                 digest = hashlib.sha256(path.read_bytes()).hexdigest()[:12]
                 self.version = f"{path.stem}-{type(self.clf).__name__}-sha256:{digest}"
                 self._load_threshold()
                 self._load_phrases()
                 self._load_explainer()
                 self.loaded, self.error = True, None
-                logger.info("Modèle chargé : %s | seuil = %s (%s)", self.version, self.threshold,
-                            self.threshold_source)
+                logger.info(
+                    "Modèle chargé : %s | seuil = %s (%s)",
+                    self.version,
+                    self.threshold,
+                    self.threshold_source,
+                )
             except Exception as exc:  # noqa: BLE001
                 self.loaded, self.error = False, str(exc)
                 logger.error("Échec du chargement du modèle : %s", exc)
@@ -172,13 +186,17 @@ class ModelService:
     def valeurs_effectives(self, features: Dict[str, Any]) -> Dict[str, float]:
         """Valeurs réellement utilisées par le modèle (saisie, sinon médiane du TRAIN)."""
         self.require()
-        return {f: (self.medianes[f] if features.get(f) is None else float(features[f])) for f in self.features}
+        return {
+            f: (self.medianes[f] if features.get(f) is None else float(features[f])) for f in self.features
+        }
 
     def _avertissement(self, manquantes: List[str]) -> Optional[str]:
         if len(manquantes) > SEUIL_AVERTISSEMENT:
-            return (f"{len(manquantes)} variables sur {len(self.features)} manquent et ont été remplacées par la "
-                    f"médiane du jeu d'entraînement : la prédiction repose en grande partie sur des valeurs "
-                    f"moyennes et doit être interprétée avec prudence.")
+            return (
+                f"{len(manquantes)} variables sur {len(self.features)} manquent et ont été remplacées par la "
+                f"médiane du jeu d'entraînement : la prédiction repose en grande partie sur des valeurs "
+                f"moyennes et doit être interprétée avec prudence."
+            )
         return None
 
     def _shap(self, X: pd.DataFrame) -> np.ndarray:
@@ -205,17 +223,23 @@ class ModelService:
             details = ", ".join(
                 f"{self.features[i]} = {self._valeur(X, i):.4g}"
                 f"{' (complétée)' if self.features[i] in manquantes else ''} "
-                f"({'↑' if contrib[i] > 0 else '↓'} risque)" for i in ordre)
+                f"({'↑' if contrib[i] > 0 else '↓'} risque)"
+                for i in ordre
+            )
             facteurs = f" Variables les plus influentes pour ce patient : {details}."
         else:
             facteurs = ""
         if malin:
-            explanation = (f"Probabilité de malignité estimée à {p * 100:.1f} % (seuil de décision "
-                           f"{self.threshold:g}).{facteurs} Une confirmation histologique est recommandée.")
+            explanation = (
+                f"Probabilité de malignité estimée à {p * 100:.1f} % (seuil de décision "
+                f"{self.threshold:g}).{facteurs} Une confirmation histologique est recommandée."
+            )
         else:
-            explanation = (f"Probabilité de malignité estimée à {p * 100:.1f} %, sous le seuil de décision "
-                           f"{self.threshold:g} : profil compatible avec une lésion bénigne.{facteurs} "
-                           f"Un suivi de contrôle régulier reste conseillé.")
+            explanation = (
+                f"Probabilité de malignité estimée à {p * 100:.1f} %, sous le seuil de décision "
+                f"{self.threshold:g} : profil compatible avec une lésion bénigne.{facteurs} "
+                f"Un suivi de contrôle régulier reste conseillé."
+            )
 
         return {
             "diagnosis": diagnosis,
@@ -252,30 +276,61 @@ class ModelService:
             if nom in self.phrases:
                 phrase = self.phrases[nom]["phrase"]
             else:
-                phrase = (f"{nom} ne fait pas partie des 10 variables les plus importantes du modèle en "
-                          f"moyenne ; pour ce patient, sa valeur {'augmente' if c > 0 else 'diminue'} "
-                          f"la probabilité de malignité estimée.")
-            variables.append({"rang": r, "variable": nom, "valeur": self._valeur(X, i),
-                              "contribution": c, "sens": sens, "phrase_clinique": phrase,
-                              "completee": nom in manquantes})
-        return {"prediction": pred, "top_k": len(variables), "valeur_de_base_logodds": self.base_value,
-                "unite_contribution": "log-odds de malignité (SHAP, LinearExplainer)", "variables": variables}
+                phrase = (
+                    f"{nom} ne fait pas partie des 10 variables les plus importantes du modèle en "
+                    f"moyenne ; pour ce patient, sa valeur {'augmente' if c > 0 else 'diminue'} "
+                    f"la probabilité de malignité estimée."
+                )
+            variables.append(
+                {
+                    "rang": r,
+                    "variable": nom,
+                    "valeur": self._valeur(X, i),
+                    "contribution": c,
+                    "sens": sens,
+                    "phrase_clinique": phrase,
+                    "completee": nom in manquantes,
+                }
+            )
+        return {
+            "prediction": pred,
+            "top_k": len(variables),
+            "valeur_de_base_logodds": self.base_value,
+            "unite_contribution": "log-odds de malignité (SHAP, LinearExplainer)",
+            "variables": variables,
+        }
 
     def features_info(self) -> Dict[str, Any]:
         """Description des 40 variables pour le frontend : médiane du TRAIN et rang SHAP."""
         self.require()
         top = sorted(((int(v["rang"]), k) for k, v in self.phrases.items()))
-        variables = [{"nom": f, "mediane_train": self.medianes[f],
-                      "rang_shap": int(self.phrases[f]["rang"]) if f in self.phrases else None,
-                      "phrase_clinique": self.phrases.get(f, {}).get("phrase")} for f in self.features]
-        return {"seuil_utilise": self.threshold, "version_modele": self.version,
-                "top_shap": [k for _, k in top], "variables": variables}
+        variables = [
+            {
+                "nom": f,
+                "mediane_train": self.medianes[f],
+                "rang_shap": int(self.phrases[f]["rang"]) if f in self.phrases else None,
+                "phrase_clinique": self.phrases.get(f, {}).get("phrase"),
+            }
+            for f in self.features
+        ]
+        return {
+            "seuil_utilise": self.threshold,
+            "version_modele": self.version,
+            "top_shap": [k for _, k in top],
+            "variables": variables,
+        }
 
     def health(self) -> Dict[str, Any]:
-        return {"status": "ok" if self.loaded else "degraded", "modele_charge": self.loaded,
-                "version_modele": self.version, "seuil_utilise": self.threshold,
-                "source_seuil": self.threshold_source, "explainer_shap": self.explainer is not None,
-                "n_variables": len(self.features), "erreur": self.error}
+        return {
+            "status": "ok" if self.loaded else "degraded",
+            "modele_charge": self.loaded,
+            "version_modele": self.version,
+            "seuil_utilise": self.threshold,
+            "source_seuil": self.threshold_source,
+            "explainer_shap": self.explainer is not None,
+            "n_variables": len(self.features),
+            "erreur": self.error,
+        }
 
 
 _service = ModelService()

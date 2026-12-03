@@ -34,9 +34,21 @@ from sklearn.metrics import roc_auc_score
 from sklearn.model_selection import StratifiedKFold, cross_validate
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import (CORRESPONDANCE, N_FOLDS, RANDOM_STATE, RESULTS, VARIABLES_PHYSIQUES,  # noqa: E402
-                    build_pipeline, chemin_affiche, load_split, load_top_features, load_wisconsin,
-                    log, metriques, save_fig)
+from common import (  # noqa: E402
+    CORRESPONDANCE,
+    N_FOLDS,
+    RANDOM_STATE,
+    RESULTS,
+    VARIABLES_PHYSIQUES,
+    build_pipeline,
+    chemin_affiche,
+    load_split,
+    load_top_features,
+    load_wisconsin,
+    log,
+    metriques,
+    save_fig,
+)
 
 SCORING = {"recall": "recall", "roc_auc": "roc_auc", "precision": "precision", "f1": "f1"}
 
@@ -59,23 +71,38 @@ def tracer_barplot(res: pd.DataFrame, out: Path) -> None:
     """Barplot Recall / ROC-AUC / F1 par scénario (CV, test, Wisconsin)."""
     fig, axes = plt.subplots(1, 3, figsize=(18, 5.5), sharey=True)
     ypos = np.arange(len(res))[::-1]
-    for ax, (cols_m, titre) in zip(axes, [
+    for ax, (cols_m, titre) in zip(
+        axes,
+        [
             (["cv_recall_moyen", "test_recall", "wisconsin_recall"], "Recall"),
             (["cv_roc_auc_moyen", "test_roc_auc", "wisconsin_roc_auc"], "ROC-AUC"),
-            (["cv_f1_moyen", "test_f1", "wisconsin_f1"], "F1")]):
-        for k, (c, lib, col) in enumerate(zip(cols_m, ["CV 5 folds (TRAIN)", "Test interne", "Wisconsin"],
-                                               ["#1e88e5", "#c2185b", "#fb8c00"])):
+            (["cv_f1_moyen", "test_f1", "wisconsin_f1"], "F1"),
+        ],
+        strict=False,
+    ):
+        for k, (c, lib, col) in enumerate(
+            zip(
+                cols_m,
+                ["CV 5 folds (TRAIN)", "Test interne", "Wisconsin"],
+                ["#1e88e5", "#c2185b", "#fb8c00"],
+                strict=False,
+            )
+        ):
             ax.barh(ypos + (1 - k) * 0.27, res[c], height=0.27, color=col, label=lib)
-            for yv, v in zip(ypos + (1 - k) * 0.27, res[c]):
+            for yv, v in zip(ypos + (1 - k) * 0.27, res[c], strict=False):
                 ax.text(v + 0.005, yv, f"{v:.3f}", va="center", fontsize=6.5)
         ax.set_xlim(0, 1.12)
         ax.set_title(titre)
-        ax.grid(axis="x", alpha=.3)
-    axes[0].set_yticks(ypos, [f"{s} ({n})" for s, n in zip(res.scenario, res.n_variables)], fontsize=9)
-    h, l = axes[0].get_legend_handles_labels()
-    fig.legend(h, l, loc="lower center", ncol=3, fontsize=9, bbox_to_anchor=(0.5, -0.04))
-    fig.suptitle("Étude d'ablation — même pipeline réentraîné pour chaque sous-ensemble de variables "
-                 "(entre parenthèses : nombre de variables)")
+        ax.grid(axis="x", alpha=0.3)
+    axes[0].set_yticks(
+        ypos, [f"{s} ({n})" for s, n in zip(res.scenario, res.n_variables, strict=False)], fontsize=9
+    )
+    handles, labels = axes[0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc="lower center", ncol=3, fontsize=9, bbox_to_anchor=(0.5, -0.04))
+    fig.suptitle(
+        "Étude d'ablation — même pipeline réentraîné pour chaque sous-ensemble de variables "
+        "(entre parenthèses : nombre de variables)"
+    )
     fig.tight_layout()
     save_fig(fig, out / "ablation_barplot.png")
 
@@ -117,9 +144,11 @@ def main(argv=None) -> int:
             r[f"wisconsin_{k}"] = mw[k]
         r["temps_s"] = time.time() - t1
         rows.append(r)
-        log(f"  CV Recall={r['cv_recall_moyen']:.4f} AUC={r['cv_roc_auc_moyen']:.4f} | TEST Recall="
+        log(
+            f"  CV Recall={r['cv_recall_moyen']:.4f} AUC={r['cv_roc_auc_moyen']:.4f} | TEST Recall="
             f"{mt['recall']:.4f} AUC={mt['roc_auc']:.4f} FN={mt['fn']} | Wisconsin Recall={mw['recall']:.4f} "
-            f"AUC={mw['roc_auc']:.4f} FN={mw['fn']} (imputées : {len(imp)}) | {r['temps_s']:.0f}s")
+            f"AUC={mw['roc_auc']:.4f} FN={mw['fn']} (imputées : {len(imp)}) | {r['temps_s']:.0f}s"
+        )
     res = pd.DataFrame(rows)
     res.to_csv(out / "ablation_results.csv", index=False, float_format="%.6f")
     log(f"  -> {chemin_affiche(out / 'ablation_results.csv')}")
@@ -149,8 +178,20 @@ def main(argv=None) -> int:
     )
     (out / "conclusion.txt").write_text(conclusion + "\n", encoding="utf-8")
     pd.set_option("display.width", 250)
-    show = ["scenario", "n_variables", "cv_recall_moyen", "cv_roc_auc_moyen", "test_recall", "test_roc_auc",
-            "test_f1", "test_fn", "wisconsin_recall", "wisconsin_roc_auc", "wisconsin_fn", "wisconsin_colonnes_imputees"]
+    show = [
+        "scenario",
+        "n_variables",
+        "cv_recall_moyen",
+        "cv_roc_auc_moyen",
+        "test_recall",
+        "test_roc_auc",
+        "test_f1",
+        "test_fn",
+        "wisconsin_recall",
+        "wisconsin_roc_auc",
+        "wisconsin_fn",
+        "wisconsin_colonnes_imputees",
+    ]
     log("\n" + res[show].to_string(index=False, float_format=lambda v: f"{v:.4f}"))
     log("\n" + conclusion)
     log(f"Terminé en {(time.time() - t0) / 60:.1f} min")

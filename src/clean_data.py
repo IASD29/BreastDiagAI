@@ -250,16 +250,17 @@ def run_pipeline(input_path: str, output_path: str) -> pd.DataFrame:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Nettoyage du dataset BreastDiagAI")
     parser.add_argument(
-        "--input", "-i",
+        "--input",
+        "-i",
         default="breast_cancer_40_features_1M.csv",
         help="Chemin vers le CSV brut (par défaut : dans le dossier courant)",
     )
     parser.add_argument(
-        "--output", "-o",
+        "--output",
+        "-o",
         default="breast_cancer_cleaned.csv",
         help="Chemin de sortie du CSV nettoyé",
     )
     args = parser.parse_args()
 
     run_pipeline(args.input, args.output)
-

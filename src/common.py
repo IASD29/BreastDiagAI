@@ -41,9 +41,16 @@ from sklearn.compose import ColumnTransformer  # noqa: E402
 from sklearn.datasets import load_breast_cancer  # noqa: E402
 from sklearn.impute import SimpleImputer  # noqa: E402
 from sklearn.linear_model import LogisticRegression  # noqa: E402
-from sklearn.metrics import (accuracy_score, average_precision_score, brier_score_loss,  # noqa: E402
-                             confusion_matrix, f1_score, precision_score, recall_score,
-                             roc_auc_score)
+from sklearn.metrics import (  # noqa: E402
+    accuracy_score,
+    average_precision_score,
+    brier_score_loss,
+    confusion_matrix,
+    f1_score,
+    precision_score,
+    recall_score,
+    roc_auc_score,
+)
 from sklearn.model_selection import train_test_split  # noqa: E402
 from sklearn.pipeline import Pipeline  # noqa: E402
 from sklearn.preprocessing import RobustScaler  # noqa: E402
@@ -57,7 +64,7 @@ TEST_SIZE = 0.20
 N_FOLDS = 5
 DPI = 150
 
-ROOT = Path(__file__).resolve().parents[1]          # racine du dépôt, ou du livrable autonome RSD19
+ROOT = Path(__file__).resolve().parents[1]  # racine du dépôt, ou du livrable autonome RSD19
 # Dans le dépôt, ROOT contient results/models/best_model.joblib ; le livrable autonome cherche le
 # dépôt cloné à côté (../../../BreastDiagAI).
 _DANS_DEPOT = (ROOT / "results" / "models" / "best_model.joblib").is_file()
@@ -68,8 +75,10 @@ def _donnees_par_defaut() -> Path:
     """BREASTDIAG_DATA, sinon <repo>/data/processed/..., sinon ../../fdd/... (livrable autonome)."""
     if os.environ.get("BREASTDIAG_DATA"):
         return Path(os.environ["BREASTDIAG_DATA"])
-    candidats = [REPO / "data" / "processed" / "breast_cancer_cleaned.csv",
-                 ROOT.parents[1] / "fdd" / "breast_cancer_cleaned.csv"]
+    candidats = [
+        REPO / "data" / "processed" / "breast_cancer_cleaned.csv",
+        ROOT.parents[1] / "fdd" / "breast_cancer_cleaned.csv",
+    ]
     return next((c for c in candidats if c.is_file()), candidats[0])
 
 
@@ -82,14 +91,31 @@ RESULTS = ROOT / "results"
 # Les 6 premières existent aussi dans Wisconsin ; cell_density, nucleus_size et mitosis_rate sont
 # propres au dataset Kaggle. tumor_border_irregularity (indice sans dimension dans [0 ; 1,4]) est
 # exclue : ce n'est pas une mesure physique.
-VARIABLES_PHYSIQUES = ["radius_mean", "texture_mean", "perimeter_mean", "area_mean",
-                       "radius_worst", "area_worst", "cell_density", "nucleus_size", "mitosis_rate"]
+VARIABLES_PHYSIQUES = [
+    "radius_mean",
+    "texture_mean",
+    "perimeter_mean",
+    "area_mean",
+    "radius_worst",
+    "area_worst",
+    "cell_density",
+    "nucleus_size",
+    "mitosis_rate",
+]
 
 # Correspondance explicite nom sklearn -> nom du modèle (copie de src/external_validation.py)
-_MESURES = {"radius": "radius", "texture": "texture", "perimeter": "perimeter", "area": "area",
-            "smoothness": "smoothness", "compactness": "compactness", "concavity": "concavity",
-            "concave points": "concave_points", "symmetry": "symmetry",
-            "fractal dimension": "fractal_dimension"}
+_MESURES = {
+    "radius": "radius",
+    "texture": "texture",
+    "perimeter": "perimeter",
+    "area": "area",
+    "smoothness": "smoothness",
+    "compactness": "compactness",
+    "concavity": "concavity",
+    "concave points": "concave_points",
+    "symmetry": "symmetry",
+    "fractal dimension": "fractal_dimension",
+}
 CORRESPONDANCE: dict[str, str] = {}
 for _sk, _nous in _MESURES.items():
     CORRESPONDANCE[f"mean {_sk}"] = f"{_nous}_mean"
@@ -119,8 +145,10 @@ def load_data(path: str | Path | None = None) -> tuple[pd.DataFrame, pd.Series]:
     """Charge le CSV nettoyé exactement comme load_data() de train_model.py."""
     path = Path(path) if path else DEFAULT_DATA
     if not path.is_file():
-        sys.exit(f"Dataset introuvable : {chemin_affiche(path)} "
-                 "(option --data ou variable d'environnement BREASTDIAG_DATA)")
+        sys.exit(
+            f"Dataset introuvable : {chemin_affiche(path)} "
+            "(option --data ou variable d'environnement BREASTDIAG_DATA)"
+        )
     df = pd.read_csv(path)
     X = df.drop(columns=[TARGET_COL])
     num_cols = X.select_dtypes(include=[np.number]).columns
@@ -133,7 +161,8 @@ def load_data(path: str | Path | None = None) -> tuple[pd.DataFrame, pd.Series]:
 def split_data(X: pd.DataFrame, y: pd.Series):
     """Split identique à split_data() de train_model.py (avant tout prétraitement)."""
     X_train, X_test, y_train, y_test = train_test_split(
-        X, y, test_size=TEST_SIZE, stratify=y, random_state=RANDOM_STATE)
+        X, y, test_size=TEST_SIZE, stratify=y, random_state=RANDOM_STATE
+    )
     log(f"TRAIN : {X_train.shape} | TEST : {X_test.shape}")
     return X_train, X_test, y_train, y_test
 
@@ -156,25 +185,42 @@ def sous_echantillon(X: pd.DataFrame, y: pd.Series, n: int | None, seed: int = R
 # ----------------------------------------------------------------------
 def build_preprocessor(colonnes: list[str]) -> ColumnTransformer:
     num = Pipeline([("imputer", SimpleImputer(strategy="median")), ("scaler", RobustScaler())])
-    return ColumnTransformer([("num", num, list(colonnes))], remainder="drop",
-                             verbose_feature_names_out=False)
+    return ColumnTransformer(
+        [("num", num, list(colonnes))], remainder="drop", verbose_feature_names_out=False
+    )
 
 
-def build_pipeline(colonnes: list[str], C: float = 1.0, l1_ratio: float = 0.0,
-                   solver: str = "lbfgs", class_weight="balanced", max_iter: int = 1000) -> ImbPipeline:
+def build_pipeline(
+    colonnes: list[str],
+    C: float = 1.0,
+    l1_ratio: float = 0.0,
+    solver: str = "lbfgs",
+    class_weight="balanced",
+    max_iter: int = 1000,
+) -> ImbPipeline:
     """Prétraitement -> SMOTE -> LogisticRegression.
 
     Valeurs par défaut = modèle du dépôt (C=1, pénalité L2, lbfgs, class_weight='balanced').
     Dans scikit-learn >= 1.8 le paramètre ``penalty`` est déprécié : la pénalité est codée par
     ``l1_ratio`` (0 = L2, 1 = L1, entre les deux = elastic-net).
     """
-    return ImbPipeline([
-        ("preprocess", build_preprocessor(colonnes)),
-        ("smote", SMOTE(random_state=RANDOM_STATE, k_neighbors=5)),
-        ("model", LogisticRegression(C=C, l1_ratio=l1_ratio, solver=solver,
-                                     class_weight=class_weight, max_iter=max_iter,
-                                     random_state=RANDOM_STATE)),
-    ])
+    return ImbPipeline(
+        [
+            ("preprocess", build_preprocessor(colonnes)),
+            ("smote", SMOTE(random_state=RANDOM_STATE, k_neighbors=5)),
+            (
+                "model",
+                LogisticRegression(
+                    C=C,
+                    l1_ratio=l1_ratio,
+                    solver=solver,
+                    class_weight=class_weight,
+                    max_iter=max_iter,
+                    random_state=RANDOM_STATE,
+                ),
+            ),
+        ]
+    )
 
 
 def penalite(l1_ratio: float) -> str:
@@ -242,12 +288,16 @@ def metriques(y, proba, seuil: float = 0.5) -> dict:
         "roc_auc": roc_auc_score(y, proba),
         "pr_auc": average_precision_score(y, proba),
         "brier": brier_score_loss(y, proba),
-        "tn": int(tn), "fp": int(fp), "fn": int(fn), "tp": int(tp),
+        "tn": int(tn),
+        "fp": int(fp),
+        "fn": int(fn),
+        "tp": int(tp),
     }
 
 
 def save_fig(fig, path: Path) -> None:
     import matplotlib.pyplot as plt
+
     path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(path, dpi=DPI, bbox_inches="tight", facecolor="white")
     plt.close(fig)

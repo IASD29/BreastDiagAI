@@ -1,0 +1,21 @@
+# Configuration des outils de qualité du code (ruff et black).
+# Utilisation : ruff check --fix src app/backend tests && black src app/backend tests
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+
+[tool.ruff.lint]
+# E : style (pycodestyle), F : erreurs (pyflakes), I : ordre des imports, B : pièges courants (bugbear)
+select = ["E", "F", "I", "B"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["common"]
+
+[tool.ruff.lint.flake8-bugbear]
+# Depends(), Query()… en valeur par défaut : c'est l'usage normal de FastAPI.
+extend-immutable-calls = ["fastapi.Depends", "fastapi.Query", "fastapi.Path", "fastapi.Body"]
+
+[tool.black]
+line-length = 110
+target-version = ["py311"]

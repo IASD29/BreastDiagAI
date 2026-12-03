@@ -17,7 +17,6 @@ _TMP = tempfile.mkdtemp(prefix="breastdiag_tests_")
 os.environ.setdefault("DATABASE_URL", f"sqlite:///{Path(_TMP) / 'test.db'}")
 
 from fastapi.testclient import TestClient  # noqa: E402
-
 from main import app  # noqa: E402  (pythonpath = app/backend, voir pytest.ini)
 
 DATA = Path(__file__).resolve().parent / "data" / "patients_test.json"

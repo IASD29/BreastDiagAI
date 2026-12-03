@@ -35,8 +35,17 @@ import pandas as pd
 from sklearn.model_selection import StratifiedKFold, learning_curve, validation_curve
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import (N_FOLDS, RANDOM_STATE, RESULTS, build_pipeline, chemin_affiche,  # noqa: E402
-                    load_split, log, save_fig, sous_echantillon)
+from common import (  # noqa: E402
+    N_FOLDS,
+    RANDOM_STATE,
+    RESULTS,
+    build_pipeline,
+    chemin_affiche,
+    load_split,
+    log,
+    save_fig,
+    sous_echantillon,
+)
 
 TAILLES = np.linspace(0.05, 1.0, 10)
 C_RANGE = np.logspace(-3, 2, 11)
@@ -68,28 +77,38 @@ def diagnostic(df: pd.DataFrame) -> str:
         verdict = "SUR-APPRENTISSAGE : écart train - validation supérieur à 2 points"
     else:
         verdict = "BONNE GÉNÉRALISATION : courbes train et validation confondues à un niveau très élevé"
-    details = "; ".join(f"{lib} train = {tr:.6f}, validation = {va:.6f} (écart {ec:+.6f})"
-                        for _, lib, tr, va, ec in phrases)
+    details = "; ".join(
+        f"{lib} train = {tr:.6f}, validation = {va:.6f} (écart {ec:+.6f})" for _, lib, tr, va, ec in phrases
+    )
     plateau = df[(df.metrique == "recall")]
     gain = plateau.validation_moyenne.iloc[-1] - plateau.validation_moyenne.iloc[0]
-    return (f"Diagnostic : {verdict}. À 100 % des données : {details}. "
-            f"Gain de Recall en validation entre {int(plateau.n_exemples.iloc[0]):,} et "
-            f"{int(plateau.n_exemples.iloc[-1]):,} exemples : {gain:+.6f} "
-            f"({'plateau atteint, ajouter des données n’améliorerait pas le modèle' if abs(gain) < 0.002 else 'le modèle profite encore de données supplémentaires'}).")
+    if abs(gain) < 0.002:
+        conclusion = "plateau atteint, ajouter des données n’améliorerait pas le modèle"
+    else:
+        conclusion = "le modèle profite encore de données supplémentaires"
+    return (
+        f"Diagnostic : {verdict}. À 100 % des données : {details}. "
+        f"Gain de Recall en validation entre {int(plateau.n_exemples.iloc[0]):,} et "
+        f"{int(plateau.n_exemples.iloc[-1]):,} exemples : {gain:+.6f} "
+        f"({conclusion})."
+    )
 
 
 def tracer_lc(df: pd.DataFrame, m: str, out: Path, nom: str) -> None:
     d = df[df.metrique == m]
     fig, ax = plt.subplots(figsize=(7, 4.8))
-    for part, col, lib in [("train", "#1e88e5", "Entraînement"), ("validation", "#c2185b", "Validation (CV 5 folds)")]:
+    for part, col, lib in [
+        ("train", "#1e88e5", "Entraînement"),
+        ("validation", "#c2185b", "Validation (CV 5 folds)"),
+    ]:
         mu, sd = d[f"{part}_moyenne"], d[f"{part}_ecart_type"]
         ax.plot(d.n_exemples, mu, "o-", color=col, label=lib)
-        ax.fill_between(d.n_exemples, mu - sd, mu + sd, color=col, alpha=.2)
+        ax.fill_between(d.n_exemples, mu - sd, mu + sd, color=col, alpha=0.2)
     ax.set_xlabel("Nombre d'exemples d'entraînement (avant SMOTE)")
     ax.set_ylabel(METRIQUES[m])
     ax.set_title(f"Courbe d'apprentissage — {METRIQUES[m]} (moyenne ± écart-type)")
     ax.ticklabel_format(axis="y", useOffset=False)
-    ax.grid(alpha=.3)
+    ax.grid(alpha=0.3)
     ax.legend(loc="lower right")
     save_fig(fig, out / nom)
 
@@ -113,13 +132,29 @@ def main(argv=None) -> int:
     rows = []
     for m in METRIQUES:
         log(f"learning_curve ({m}) sur {len(X_train):,} lignes ...")
-        n, tr, va = learning_curve(build_pipeline(cols, **prm), X_train, y_train, train_sizes=TAILLES,
-                                   cv=cv, scoring=m, n_jobs=a.n_jobs, shuffle=True,
-                                   random_state=RANDOM_STATE)
+        n, tr, va = learning_curve(
+            build_pipeline(cols, **prm),
+            X_train,
+            y_train,
+            train_sizes=TAILLES,
+            cv=cv,
+            scoring=m,
+            n_jobs=a.n_jobs,
+            shuffle=True,
+            random_state=RANDOM_STATE,
+        )
         for i, ni in enumerate(n):
-            rows.append({"metrique": m, "fraction": TAILLES[i], "n_exemples": int(ni),
-                         "train_moyenne": tr[i].mean(), "train_ecart_type": tr[i].std(),
-                         "validation_moyenne": va[i].mean(), "validation_ecart_type": va[i].std()})
+            rows.append(
+                {
+                    "metrique": m,
+                    "fraction": TAILLES[i],
+                    "n_exemples": int(ni),
+                    "train_moyenne": tr[i].mean(),
+                    "train_ecart_type": tr[i].std(),
+                    "validation_moyenne": va[i].mean(),
+                    "validation_ecart_type": va[i].std(),
+                }
+            )
     lc = pd.DataFrame(rows)
     lc.to_csv(out / "learning_curves.csv", index=False, float_format="%.6f")
     log(f"  -> {chemin_affiche(out / 'learning_curves.csv')}")
@@ -131,25 +166,41 @@ def main(argv=None) -> int:
     log(f"validation_curve sur C, {len(X_s):,} lignes (sous-échantillon stratifié du TRAIN) ...")
     vrows = []
     for m in METRIQUES:
-        tr, va = validation_curve(build_pipeline(cols, **prm), X_s, y_s, param_name="model__C",
-                                  param_range=C_RANGE, cv=cv, scoring=m, n_jobs=a.n_jobs)
+        tr, va = validation_curve(
+            build_pipeline(cols, **prm),
+            X_s,
+            y_s,
+            param_name="model__C",
+            param_range=C_RANGE,
+            cv=cv,
+            scoring=m,
+            n_jobs=a.n_jobs,
+        )
         for i, c in enumerate(C_RANGE):
-            vrows.append({"metrique": m, "C": c, "train_moyenne": tr[i].mean(), "train_ecart_type": tr[i].std(),
-                          "validation_moyenne": va[i].mean(), "validation_ecart_type": va[i].std()})
+            vrows.append(
+                {
+                    "metrique": m,
+                    "C": c,
+                    "train_moyenne": tr[i].mean(),
+                    "train_ecart_type": tr[i].std(),
+                    "validation_moyenne": va[i].mean(),
+                    "validation_ecart_type": va[i].std(),
+                }
+            )
     vc = pd.DataFrame(vrows)
     vc.to_csv(out / "validation_curve_C.csv", index=False, float_format="%.6f")
     fig, axes = plt.subplots(1, 2, figsize=(12, 4.5))
-    for ax, m in zip(axes, METRIQUES):
+    for ax, m in zip(axes, METRIQUES, strict=False):
         d = vc[vc.metrique == m]
         for part, col, lib in [("train", "#1e88e5", "Entraînement"), ("validation", "#c2185b", "Validation")]:
             mu, sd = d[f"{part}_moyenne"], d[f"{part}_ecart_type"]
             ax.semilogx(d.C, mu, "o-", color=col, label=lib)
-            ax.fill_between(d.C, mu - sd, mu + sd, color=col, alpha=.2)
+            ax.fill_between(d.C, mu - sd, mu + sd, color=col, alpha=0.2)
         ax.axvline(prm["C"], color="grey", ls="--", lw=1, label=f"C retenu = {prm['C']:g}")
         ax.set_xlabel("C (échelle log)")
         ax.set_ylabel(METRIQUES[m])
         ax.ticklabel_format(axis="y", useOffset=False)
-        ax.grid(alpha=.3)
+        ax.grid(alpha=0.3)
         ax.legend(loc="lower right")
     fig.suptitle("Courbe de validation sur C (moyenne ± écart-type, CV 5 folds)")
     save_fig(fig, out / "validation_curve_C.png")

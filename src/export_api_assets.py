@@ -24,8 +24,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import (RANDOM_STATE, RESULTS, ROOT, chemin_affiche, load_best_model,  # noqa: E402
-                    load_split, log)
+from common import RANDOM_STATE, RESULTS, ROOT, chemin_affiche, load_best_model, load_split, log  # noqa: E402
 
 
 def main(argv=None) -> int:
@@ -47,21 +46,32 @@ def main(argv=None) -> int:
         sel = y_test[y_test == classe].sample(3, random_state=RANDOM_STATE).index
         for i in sel:
             x = X_test.loc[[i]]
-            patients.append({
-                "index_dataset": int(i),
-                "classe_reelle": "malin" if classe else "benin",
-                "proba_malin_best_model": float(model.predict_proba(x)[0, 1]),
-                "features": {k: float(v) for k, v in x.iloc[0].items()},
-            })
+            patients.append(
+                {
+                    "index_dataset": int(i),
+                    "classe_reelle": "malin" if classe else "benin",
+                    "proba_malin_best_model": float(model.predict_proba(x)[0, 1]),
+                    "features": {k: float(v) for k, v in x.iloc[0].items()},
+                }
+            )
     out = ROOT / "tests" / "data" / "patients_test.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     with open(out, "w", encoding="utf-8") as f:
-        json.dump({"source": "jeu de TEST (train_test_split test_size=0.2, stratify, random_state=42)",
-                   "patients": patients}, f, indent=2, ensure_ascii=False)
+        json.dump(
+            {
+                "source": "jeu de TEST (train_test_split test_size=0.2, stratify, random_state=42)",
+                "patients": patients,
+            },
+            f,
+            indent=2,
+            ensure_ascii=False,
+        )
     log(f"  -> {chemin_affiche(out)}")
     for pt in patients:
-        log(f"  patient {pt['index_dataset']} : réel = {pt['classe_reelle']}, "
-            f"proba malin = {pt['proba_malin_best_model']:.6f}")
+        log(
+            f"  patient {pt['index_dataset']} : réel = {pt['classe_reelle']}, "
+            f"proba malin = {pt['proba_malin_best_model']:.6f}"
+        )
     return 0
 
 

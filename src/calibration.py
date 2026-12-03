@@ -37,9 +37,20 @@ from sklearn.metrics import brier_score_loss, log_loss
 from sklearn.model_selection import StratifiedKFold
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import (N_FOLDS, RANDOM_STATE, RESULTS, build_pipeline, chemin_affiche,  # noqa: E402
-                    colonnes_modele, load_best_model, load_split, load_wisconsin, log, metriques,
-                    save_fig)
+from common import (  # noqa: E402
+    N_FOLDS,
+    RANDOM_STATE,
+    RESULTS,
+    build_pipeline,
+    chemin_affiche,
+    colonnes_modele,
+    load_best_model,
+    load_split,
+    load_wisconsin,
+    log,
+    metriques,
+    save_fig,
+)
 
 N_BINS = 10
 COULEURS = {"Brut": "#424242", "Sigmoid (Platt)": "#1e88e5", "Isotonique": "#c2185b"}
@@ -65,20 +76,32 @@ def tracer_fiabilite(probas: dict, y, titre: str, path: Path) -> list[dict]:
         b = brier_score_loss(y, p)
         axes[0].plot(moy, frac, "o-", color=COULEURS[nom], label=f"{nom} (Brier = {b:.4f})")
         counts = np.histogram(p, bins=np.linspace(0, 1, N_BINS + 1))[0]
-        axes[1].bar(np.arange(N_BINS) + {"Brut": -0.27, "Sigmoid (Platt)": 0, "Isotonique": 0.27}[nom],
-                    counts, width=0.27, color=COULEURS[nom], label=nom)
+        axes[1].bar(
+            np.arange(N_BINS) + {"Brut": -0.27, "Sigmoid (Platt)": 0, "Isotonique": 0.27}[nom],
+            counts,
+            width=0.27,
+            color=COULEURS[nom],
+            label=nom,
+        )
         idx = np.minimum((np.asarray(p) * N_BINS).astype(int), N_BINS - 1)
         for k in range(N_BINS):
             m = idx == k
-            rows.append({"jeu": titre, "modele": nom, "classe_proba": f"[{k / N_BINS:.1f} ; {(k + 1) / N_BINS:.1f}[",
-                         "n": int(m.sum()), "proba_moyenne": float(np.asarray(p)[m].mean()) if m.any() else np.nan,
-                         "frequence_malins": float(np.asarray(y)[m].mean()) if m.any() else np.nan})
+            rows.append(
+                {
+                    "jeu": titre,
+                    "modele": nom,
+                    "classe_proba": f"[{k / N_BINS:.1f} ; {(k + 1) / N_BINS:.1f}[",
+                    "n": int(m.sum()),
+                    "proba_moyenne": float(np.asarray(p)[m].mean()) if m.any() else np.nan,
+                    "frequence_malins": float(np.asarray(y)[m].mean()) if m.any() else np.nan,
+                }
+            )
     axes[0].plot([0, 1], [0, 1], "k--", lw=1, label="Calibration parfaite")
     axes[0].set_xlabel("Probabilité de malignité prédite (moyenne de la classe)")
     axes[0].set_ylabel("Fréquence observée de malins")
     axes[0].set_title(f"Courbe de fiabilité (10 classes) — {titre}")
     axes[0].legend(loc="upper left", fontsize=8)
-    axes[0].grid(alpha=.3)
+    axes[0].grid(alpha=0.3)
     axes[1].set_yscale("log")
     axes[1].set_xticks(range(N_BINS), [f"{k / 10:.1f}" for k in range(N_BINS)], fontsize=8)
     axes[1].set_xlabel("Borne inférieure de la classe de probabilité")
@@ -121,12 +144,22 @@ def main(argv=None) -> int:
             pr = mod.predict_proba(Xe)[:, 1]
             probas[jeu][nom] = pr
             m = metriques(ye, pr)
-            rows.append({"jeu": jeu, "modele": nom, "brier": m["brier"],
-                         "log_loss": log_loss(ye, np.clip(pr, 1e-15, 1 - 1e-15)), "ece_10_classes": ece(ye, pr),
-                         "roc_auc": m["roc_auc"], "recall_seuil_0.5": m["recall"],
-                         "precision_seuil_0.5": m["precision"], "faux_negatifs_0.5": m["fn"],
-                         "faux_positifs_0.5": m["fp"], "proba_moyenne": float(pr.mean()),
-                         "prevalence_reelle": float(np.mean(ye))})
+            rows.append(
+                {
+                    "jeu": jeu,
+                    "modele": nom,
+                    "brier": m["brier"],
+                    "log_loss": log_loss(ye, np.clip(pr, 1e-15, 1 - 1e-15)),
+                    "ece_10_classes": ece(ye, pr),
+                    "roc_auc": m["roc_auc"],
+                    "recall_seuil_0.5": m["recall"],
+                    "precision_seuil_0.5": m["precision"],
+                    "faux_negatifs_0.5": m["fn"],
+                    "faux_positifs_0.5": m["fp"],
+                    "proba_moyenne": float(pr.mean()),
+                    "prevalence_reelle": float(np.mean(ye)),
+                }
+            )
     met = pd.DataFrame(rows)
     met.to_csv(out / "calibration_metrics.csv", index=False, float_format="%.6f")
     log(f"  -> {chemin_affiche(out / 'calibration_metrics.csv')}")
@@ -141,8 +174,13 @@ def main(argv=None) -> int:
         for j, nom in enumerate(modeles):
             ax = axes[i, j]
             pr, ya = probas[jeu][nom], np.asarray(ye)
-            ax.hist([pr[ya == 0], pr[ya == 1]], bins=np.linspace(0, 1, 21), stacked=True,
-                    color=["#1e88e5", "#c2185b"], label=["Bénin réel", "Malin réel"])
+            ax.hist(
+                [pr[ya == 0], pr[ya == 1]],
+                bins=np.linspace(0, 1, 21),
+                stacked=True,
+                color=["#1e88e5", "#c2185b"],
+                label=["Bénin réel", "Malin réel"],
+            )
             ax.set_yscale("log")
             ax.set_title(f"{jeu} — {nom}", fontsize=10)
             if i == 1:
