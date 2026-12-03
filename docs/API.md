@@ -4,7 +4,7 @@ API FastAPI (`app/backend/main.py`). Les routes existantes sont conservées (`/`
 `/api/predict`, `/api/predictions`, `/api/predictions/{id}`, `/api/analytics/stats`) ; RSD19 remplace
 l'heuristique de démonstration par le vrai modèle et ajoute `/api/health` et `/api/explain`.
 
-Lancement (depuis `RSD19/app/backend`) :
+Lancement (depuis `app/backend`) :
 
 ```bash
 uvicorn main:app --host 127.0.0.1 --port 8000
@@ -71,7 +71,7 @@ sont centrées-réduites).
 ```bash
 curl -s -X POST http://127.0.0.1:8000/api/predict \
   -H "Content-Type: application/json" \
-  -d @tests/data/patient_benin.json      # 40 variables (depuis RSD19/)
+  -d @tests/data/patient_benin.json      # 40 variables (depuis la racine du dépôt)
 ```
 
 **Réponse 201** (même format qu'avant : `id`, `created_at`, `input`, `result`, enregistrée dans
