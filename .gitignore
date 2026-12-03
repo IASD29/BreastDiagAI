@@ -1,5 +1,6 @@
 # Python
 __pycache__/
+*.egg-info/
 *.py[cod]
 *$py.class
 *.so
@@ -11,6 +12,11 @@ ENV/
 *.db
 *.sqlite3
 
+# Tests et couverture
+.pytest_cache/
+.coverage
+htmlcov/
+
 # Datasets et fichiers volumineux (> 100 Mo - GitHub limit)
 *.csv
 *.tsv
@@ -18,12 +24,15 @@ ENV/
 *.zip
 *.tar.gz
 *.gz
-!results/eda/stats_by_group.csv
 
 # Modèles, préprocesseurs et scalers sérialisés
 *.pkl
 *.joblib
 *.h5
+
+# Exceptions : résultats suivis par Git (petits fichiers produits par les scripts)
+!results/**/*.csv
+!results/models/*.joblib
 
 # Node
 node_modules/
