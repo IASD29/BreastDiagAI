@@ -86,7 +86,7 @@ BreastDiagAI/
 │   └── eda/                     12 figures, stats_by_group.csv, rapport EDA
 ├── src/
 │   ├── clean_data.py            Nettoyage & audit
-│   ├── exploratory_analysis.py  Statistiques par groupe, histogrammes, boxplots
+│   ├── exploratory_analysis.py  Statistiques par groupe (stats_by_group.csv)
 │   ├── statistical_tests.py     Shapiro, Mann-Whitney, ANOVA/Kruskal, Chi-deux
 │   └── preprocessing.py         Split, imputation, RobustScaler, export
 ├── requirements.txt

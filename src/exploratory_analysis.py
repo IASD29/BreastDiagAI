@@ -16,10 +16,8 @@ import logging
 import sys
 from pathlib import Path
 
-import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-import seaborn as sns
 
 logging.basicConfig(
     level=logging.INFO,
@@ -67,107 +65,11 @@ def compute_group_statistics(df: pd.DataFrame) -> pd.DataFrame:
     return stats
 
 
-def _grid_size(n_items: int, n_cols: int = 5) -> tuple:
-    """Calcule le nombre de lignes nécessaires pour une grille de n_items,
-    étant donné un nombre de colonnes fixe."""
-    n_rows = (n_items + n_cols - 1) // n_cols
-    return n_rows, n_cols
-
-
-def plot_histograms(df: pd.DataFrame, n_features: int = None) -> None:
-    """
-    Dessine des histogrammes de distribution pour toutes les features
-    (ou un sous-ensemble), séparés par diagnostic (bénin/malin).
-
-    Args:
-        df: le dataset nettoyé complet.
-        n_features: nombre de features à afficher. None = toutes les features.
-    """
-    logger.info("Génération des histogrammes de distribution...")
-    num_cols = df.select_dtypes(include=[np.number]).columns.drop(TARGET_COL)
-    if n_features is not None:
-        num_cols = num_cols[:n_features]
-
-    n_rows, n_cols = _grid_size(len(num_cols))
-    fig, axes = plt.subplots(n_rows, n_cols, figsize=(n_cols * 4.5, n_rows * 3.5))
-    axes = axes.flatten()
-
-    for i, col in enumerate(num_cols):
-        sns.histplot(data=df, x=col, hue=TARGET_COL, kde=True, ax=axes[i], palette=["#2ecc71", "#e74c3c"])
-        axes[i].set_title(col, fontsize=9)
-
-    # Cacher les axes vides restants (si le nombre de features n'est pas un multiple de n_cols)
-    for j in range(len(num_cols), len(axes)):
-        axes[j].set_visible(False)
-
-    plt.tight_layout()
-    plt.savefig(OUTPUT_DIR / "histograms.png", dpi=100)
-    plt.close()
-    logger.info(f"Histogrammes sauvegardés ({len(num_cols)} features) : {OUTPUT_DIR / 'histograms.png'}")
-
-
-def plot_boxplots(df: pd.DataFrame, n_features: int = None) -> None:
-    """
-    Dessine des boxplots comparatifs bénin/malin pour visualiser si les
-    features séparent bien les deux classes.
-
-    Args:
-        df: le dataset nettoyé complet.
-        n_features: nombre de features à afficher. None = toutes les features.
-    """
-    logger.info("Génération des boxplots comparatifs...")
-    num_cols = df.select_dtypes(include=[np.number]).columns.drop(TARGET_COL)
-    if n_features is not None:
-        num_cols = num_cols[:n_features]
-
-    n_rows, n_cols = _grid_size(len(num_cols))
-    fig, axes = plt.subplots(n_rows, n_cols, figsize=(n_cols * 4.5, n_rows * 3.5))
-    axes = axes.flatten()
-
-    for i, col in enumerate(num_cols):
-        sns.boxplot(data=df, x=TARGET_COL, y=col, hue=TARGET_COL, ax=axes[i],
-                    palette=["#2ecc71", "#e74c3c"], legend=False)
-        axes[i].set_title(col, fontsize=9)
-        axes[i].set_xticks([0, 1])
-        axes[i].set_xticklabels(["Bénin", "Malin"])
-
-    for j in range(len(num_cols), len(axes)):
-        axes[j].set_visible(False)
-
-    plt.tight_layout()
-    plt.savefig(OUTPUT_DIR / "boxplots.png", dpi=100)
-    plt.close()
-    logger.info(f"Boxplots sauvegardés ({len(num_cols)} features) : {OUTPUT_DIR / 'boxplots.png'}")
-
-
-def plot_correlation_heatmap(df: pd.DataFrame) -> None:
-    """
-    Dessine une heatmap de corrélation complète entre toutes les features
-    numériques, pour repérer visuellement toutes les redondances possibles.
-
-    Args:
-        df: le dataset nettoyé complet.
-    """
-    logger.info("Génération de la heatmap de corrélation complète...")
-    num_cols = df.select_dtypes(include=[np.number]).columns.drop(TARGET_COL)
-    corr = df[num_cols].corr()
-
-    plt.figure(figsize=(20, 16))
-    sns.heatmap(corr, cmap="coolwarm", center=0, square=True, linewidths=0.3)
-    plt.title("Heatmap de corrélation — 40 features")
-    plt.tight_layout()
-    plt.savefig(OUTPUT_DIR / "correlation_heatmap.png", dpi=120)
-    plt.close()
-    logger.info(f"Heatmap sauvegardée : {OUTPUT_DIR / 'correlation_heatmap.png'}")
-
-
 def main(input_path: str) -> None:
     """Exécute le pipeline complet d'analyse exploratoire sur toutes les features."""
     df = load_data(input_path)
     compute_group_statistics(df)
-    plot_histograms(df, n_features=None)   # None = toutes les 40 features
-    plot_boxplots(df, n_features=None)     # None = toutes les 40 features
-    plot_correlation_heatmap(df)
+    # Les figures EDA (01 à 12) sont produites par le notebook 02.
     logger.info("=== EDA TERMINÉE === Tous les résultats sont dans results/eda/")
 
 
@@ -175,4 +77,4 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Analyse exploratoire BreastDiagAI")
     parser.add_argument("--input", "-i", default="breast_cancer_cleaned.csv")
     args = parser.parse_args()
-    main(args.input)
+    main(args.input)

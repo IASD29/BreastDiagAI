@@ -216,7 +216,7 @@ def build():
     steps = [
         ["Étape", "Script / artefact", "Entrée → Sortie", "Statut"],
         ["1. Nettoyage & audit", "src/clean_data.py", "CSV brut → breast_cancer_cleaned.csv + cleaning_report.log", "Réalisé"],
-        ["2. EDA descriptive", "src/exploratory_analysis.py", "CSV nettoyé → stats_by_group.csv, histogrammes, boxplots, heatmap", "Réalisé"],
+        ["2. EDA descriptive", "src/exploratory_analysis.py", "CSV nettoyé → stats_by_group.csv", "Réalisé"],
         ["3. EDA approfondie & tests", "notebooks/02_statistical_eda_validation.ipynb + src/statistical_tests.py", "CSV nettoyé → 12 figures + 4 tests", "Réalisé"],
         ["4. Prétraitement", "src/preprocessing.py (pre/)", "CSV nettoyé → X/y train/test + preprocessor.joblib", "Réalisé"],
         ["5. Entraînement & benchmark", "notebooks/training.ipynb (prévu)", "X/y → modèle + métriques", NA],
