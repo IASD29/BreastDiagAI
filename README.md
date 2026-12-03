@@ -168,6 +168,8 @@ python -m pytest -q
 
 À lancer depuis la racine du dépôt, après `pip install -r requirements-dev.txt`. `pytest.ini` règle `testpaths=tests` et `pythonpath=app/backend`. Les tests utilisent une base SQLite temporaire et 6 patients réels du jeu de test (`tests/data/patients_test.json`).
 
+La couverture des tests (`app/backend` et `src`) s'affiche à la fin de chaque `pytest` (réglages : `pytest.ini` et `.coveragerc`, qui exclut les tests et les notebooks). Objectif : 80 % ou plus. Mesure au 3 décembre 2026 : **22 % au total**, 86 % pour l'API (`app/backend`) ; les scripts d'analyse de `src/` ne sont presque pas testés. Les tests qui ont besoin du CSV nettoyé sont ignorés s'il est absent : définir `BREASTDIAG_DATA=<chemin du CSV>` pour les lancer.
+
 Tests du frontend (Vitest, sans backend : l'API est simulée) :
 
 ```bash

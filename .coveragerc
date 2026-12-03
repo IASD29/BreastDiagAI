@@ -1,0 +1,13 @@
+# Mesure de la couverture des tests (pytest-cov) : objectif 80 % ou plus.
+[run]
+source =
+    app/backend
+    src
+omit =
+    tests/*
+    notebooks/*
+    */__init__.py
+
+[report]
+show_missing = True
+skip_empty = True
