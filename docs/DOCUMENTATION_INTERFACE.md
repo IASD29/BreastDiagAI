@@ -204,7 +204,7 @@ flowchart TD
     A([Arrivée sur l'application]) --> B[Page Accueil - Sensibilisation & Statut]
     B -->|Navigation| C[Onglet Diagnostic IA]
     B -->|Découverte| D[Onglet Notre Histoire]
-    
+
     subgraph Diagnostic ["Processus de Diagnostic"]
         C --> E{Mode de saisie}
         E -->|Bouton Démo| F[Chargement Preset Bénin / Malin]

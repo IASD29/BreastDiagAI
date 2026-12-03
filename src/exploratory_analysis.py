@@ -77,4 +77,4 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Analyse exploratoire BreastDiagAI")
     parser.add_argument("--input", "-i", default="breast_cancer_cleaned.csv")
     args = parser.parse_args()
-    main(args.input)
+    main(args.input)

@@ -1,9 +1,9 @@
 import React from 'react';
-import { 
-  HeartHandshake, 
-  Quote, 
-  ShieldCheck, 
-  ArrowRight, 
+import {
+  HeartHandshake,
+  Quote,
+  ShieldCheck,
+  ArrowRight,
   Heart,
   Stethoscope,
   Activity,
@@ -15,7 +15,7 @@ import ribbonSvg from '../assets/ribbon.svg';
 export default function OurStory({ setActiveTab }) {
   return (
     <div className="space-y-16 py-6 sm:py-10 max-w-5xl mx-auto">
-      
+
       {/* En-tête de page */}
       <div className="text-center space-y-4">
         <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-primary-light text-primary border border-primary-border text-xs font-semibold">
@@ -32,29 +32,29 @@ export default function OurStory({ setActiveTab }) {
 
       {/* Récit principal */}
       <section className="card p-8 sm:p-12 space-y-10">
-        
+
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-          
+
           <div className="lg:col-span-7 space-y-6 text-text leading-relaxed text-sm sm:text-base">
             <h2 className="text-2xl font-bold text-text flex items-center gap-2.5">
               <span className="w-2.5 h-7 bg-primary rounded-full inline-block"></span>
               L'épreuve qui a tout déclenché
             </h2>
-            
+
             <p>
-              Ce projet est né d’une <strong>expérience personnelle profonde</strong> : la découverte fortuite d’une anomalie mammaire 
-              chez la mère d’un membre de notre équipe. S’en est suivi un parcours médical particulièrement long, 
+              Ce projet est né d’une <strong>expérience personnelle profonde</strong> : la découverte fortuite d’une anomalie mammaire
+              chez la mère d’un membre de notre équipe. S’en est suivi un parcours médical particulièrement long,
               éprouvant et angoissant pour toute la famille.
             </p>
-            
+
             <p className="text-text-muted bg-surface-2 p-4 rounded-2xl border-l-4 border-primary">
-              Chaque étape — de la <em>mammographie initiale</em> à <em>l’échographie ciblée</em>, puis aux longues journées 
-              d’attente des résultats de la <em>biopsie</em> — a mis en lumière à quel point l'incertitude pèse lourdement 
+              Chaque étape — de la <em>mammographie initiale</em> à <em>l’échographie ciblée</em>, puis aux longues journées
+              d’attente des résultats de la <em>biopsie</em> — a mis en lumière à quel point l'incertitude pèse lourdement
               sur les épaules des patientes et de leurs proches.
             </p>
 
             <p>
-              De cette traversée est née une interrogation fondamentale : 
+              De cette traversée est née une interrogation fondamentale :
               <strong className="text-primary font-semibold block mt-1">
                 L’intelligence artificielle peut-elle aider à détecter plus rapidement les situations nécessitant une attention médicale prioritaire ?
               </strong>
@@ -77,7 +77,7 @@ export default function OurStory({ setActiveTab }) {
               <p className="text-xs text-text-muted leading-relaxed italic">
                 « Ni froideur technique, ni précipitation : une technologie pensée avec le cœur pour éclairer le chemin du soin. »
               </p>
-              
+
               <div className="pt-2 flex justify-center gap-2">
                 <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-[11px] font-semibold bg-surface text-primary border border-primary-border shadow-xs">
                   <HeartHandshake className="w-3.5 h-3.5 text-primary" /> Solidarité
@@ -94,7 +94,7 @@ export default function OurStory({ setActiveTab }) {
         {/* Citation Visuellement Mise en Valeur */}
         <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-rose-900 via-brand-800 to-rose-950 text-white p-8 sm:p-10 shadow-lg border border-white/10">
           <Quote className="absolute top-4 right-6 w-20 h-20 text-white/10 rotate-12 pointer-events-none" />
-          
+
           <div className="relative z-10 space-y-3">
             <span className="text-xs uppercase tracking-widest text-pink-200 font-bold">
               Notre Conviction Première
@@ -113,11 +113,11 @@ export default function OurStory({ setActiveTab }) {
           <h2 className="text-2xl font-bold text-text">
             Notre Mission : Éclairer sans jamais remplacer
           </h2>
-          
+
           <p className="text-text-muted leading-relaxed text-sm sm:text-base">
-            <strong>BreastDiagAI</strong> n’a pas pour but de remplacer le médecin, mais d’offrir un 
-            <strong> outil d’aide à la décision</strong> — capable d’estimer avec rigueur si une lésion 
-            présente des caractéristiques bénignes ou malignes, et surtout d’<strong>expliquer pourquoi</strong>, 
+            <strong>BreastDiagAI</strong> n’a pas pour but de remplacer le médecin, mais d’offrir un
+            <strong> outil d’aide à la décision</strong> — capable d’estimer avec rigueur si une lésion
+            présente des caractéristiques bénignes ou malignes, et surtout d’<strong>expliquer pourquoi</strong>,
             pour rendre le dépistage plus rapide, accessible et compréhensible.
           </p>
 

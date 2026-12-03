@@ -3,7 +3,7 @@ import { Loader2 } from 'lucide-react';
 
 /**
  * Composant Button Motion & UI/UX Design System
- * 
+ *
  * Props :
  * @param {'primary' | 'secondary' | 'ghost' | 'danger' | 'success'} variant - Style visuel
  * @param {'sm' | 'md' | 'lg'} size - Taille et espacements

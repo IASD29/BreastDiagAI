@@ -1,12 +1,12 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  BarChart3, 
-  CheckCircle2, 
-  AlertTriangle, 
-  Sparkles, 
-  Layers, 
-  TrendingUp, 
-  RefreshCw 
+import {
+  BarChart3,
+  CheckCircle2,
+  AlertTriangle,
+  Sparkles,
+  Layers,
+  TrendingUp,
+  RefreshCw
 } from 'lucide-react';
 import { api } from '../services/api';
 import MetricCard from '../components/MetricCard';
@@ -61,7 +61,7 @@ export default function Analytics() {
 
   return (
     <div className="space-y-12 py-6 max-w-6xl mx-auto">
-      
+
       {/* ── En-tête : Titre & Badge parfaitement contrastés ── */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
@@ -123,7 +123,7 @@ export default function Analytics() {
 
       {/* ── Section EDA : Panneau thémé avec contraste et relief ── */}
       <section className="card p-6 sm:p-10 space-y-8">
-        
+
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-4 border-b border-border">
           <div>
             <span className="text-xs font-bold text-primary uppercase tracking-widest">
@@ -160,9 +160,9 @@ export default function Analytics() {
           if (plot.id !== activePlot) return null;
           return (
             <div key={plot.id} className="space-y-6 animate-in fade-in-50 duration-300">
-              
+
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-                
+
                 {/* Cadre SVG adapté avec arrière-plan net */}
                 <div className="lg:col-span-8 bg-surface-2 p-3 sm:p-5 rounded-2xl border border-border overflow-hidden flex items-center justify-center">
                   <div className="bg-white rounded-xl p-2 w-full flex items-center justify-center shadow-xs">

@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
-import { 
-  Home, 
-  HeartHandshake, 
-  Stethoscope, 
-  History, 
-  BarChart3, 
-  Menu, 
+import {
+  Home,
+  HeartHandshake,
+  Stethoscope,
+  History,
+  BarChart3,
+  Menu,
   X,
   Sparkles
 } from 'lucide-react';
@@ -32,20 +32,20 @@ export default function Navbar({ activeTab, setActiveTab, isBackendOnline }) {
     <header className="sticky top-0 z-50 glass-panel border-b border-pink-100 shadow-sm transition-all duration-200">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-20">
-          
+
           {/* Logo & Octobre Rose Branding */}
-          <div 
+          <div
             onClick={() => handleNavClick('home')}
             className="flex items-center gap-3.5 cursor-pointer group select-none"
           >
             <div className="relative w-10 h-12 flex-shrink-0 transition-transform group-hover:scale-105 duration-300">
-              <img 
-                src={ribbonSvg} 
-                alt="Ruban Rose Octobre Rose" 
-                className="w-full h-full object-contain filter drop-shadow-sm" 
+              <img
+                src={ribbonSvg}
+                alt="Ruban Rose Octobre Rose"
+                className="w-full h-full object-contain filter drop-shadow-sm"
               />
             </div>
-            
+
             <div className="flex flex-col">
               <div className="flex items-center gap-2">
                 <span className="text-xl sm:text-2xl font-extrabold tracking-tight bg-gradient-to-r from-octobre-800 via-octobre-600 to-pink-600 bg-clip-text text-transparent">
@@ -91,11 +91,11 @@ export default function Navbar({ activeTab, setActiveTab, isBackendOnline }) {
 
           {/* Status & CTA */}
           <div className="hidden lg:flex items-center gap-3">
-            <div 
+            <div
               title={isBackendOnline ? 'Serveur FastAPI connecté' : 'Vérification du serveur en cours...'}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border ${
-                isBackendOnline 
-                  ? 'bg-emerald-50 text-emerald-700 border-emerald-200' 
+                isBackendOnline
+                  ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                   : 'bg-amber-50 text-amber-700 border-amber-200'
               }`}
             >
@@ -156,7 +156,7 @@ export default function Navbar({ activeTab, setActiveTab, isBackendOnline }) {
               </button>
             );
           })}
-          
+
           <div className="pt-2 border-t border-pink-100 flex items-center justify-between px-2 text-xs text-slate-500">
             <span>État de l'API :</span>
             <span className={isBackendOnline ? 'text-emerald-600 font-semibold' : 'text-amber-600 font-semibold'}>

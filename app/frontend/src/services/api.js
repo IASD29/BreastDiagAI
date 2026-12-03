@@ -110,7 +110,7 @@ export const api = {
       return false;
     }
   },
-  
+
   /**
    * URL de base pour les assets statiques (EDA plots).
    */

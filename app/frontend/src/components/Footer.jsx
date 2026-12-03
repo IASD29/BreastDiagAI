@@ -7,7 +7,7 @@ export default function Footer({ setActiveTab }) {
     <footer className="mt-16 border-t border-border bg-surface text-text-muted transition-colors duration-200">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
-          
+
           {/* Col 1 : Vision & Projet */}
           <div className="md:col-span-2 space-y-4">
             <div className="flex items-center gap-3">
@@ -17,7 +17,7 @@ export default function Footer({ setActiveTab }) {
               </span>
             </div>
             <p className="text-sm leading-relaxed max-w-md text-text-muted">
-              Outil académique d'aide à la décision diagnostique pour le cancer du sein, 
+              Outil académique d'aide à la décision diagnostique pour le cancer du sein,
               conçu pour allier la puissance du Machine Learning à la chaleur et la sensibilité de l'accompagnement humain.
             </p>
             <div className="p-3 bg-surface-2 rounded-xl border border-border shadow-xs flex items-center gap-3 max-w-md">

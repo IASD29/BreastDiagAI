@@ -3,7 +3,7 @@ import { Loader2 } from 'lucide-react';
 
 /**
  * Composant IconButton réutilisable & accessible
- * 
+ *
  * Props :
  * @param {React.ComponentType | React.ReactNode} icon - Icône Lucide
  * @param {string} label - Titre et aria-label obligatoires pour l'accessibilité

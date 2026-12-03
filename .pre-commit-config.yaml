@@ -1,0 +1,29 @@
+# Vérifications lancées automatiquement avant chaque commit.
+# Installation (une seule fois) : pip install -r requirements-dev.txt && pre-commit install
+# Lancer à la main sur tout le dépôt : pre-commit run --all-files
+
+# Les résultats produits par les scripts (CSV, logs, figures) ne sont pas vérifiés.
+exclude: ^(results/|app/backend/static/|app/frontend/package-lock\.json$)
+
+repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.6
+    hooks:
+      - id: ruff-check
+        args: [--fix]
+        files: ^(src|app/backend|tests)/
+
+  - repo: https://github.com/psf/black-pre-commit-mirror
+    rev: 26.10.1
+    hooks:
+      - id: black
+        files: ^(src|app/backend|tests)/
+
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: trailing-whitespace
+        args: [--markdown-linebreak-ext=md]
+      - id: end-of-file-fixer
+      - id: check-added-large-files
+        args: [--maxkb=5120]

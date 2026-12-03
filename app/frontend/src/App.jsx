@@ -16,7 +16,7 @@ export default function App() {
   // Vérifier la connexion avec le backend FastAPI
   useEffect(() => {
     let isMounted = true;
-    
+
     const checkConnection = async () => {
       const online = await api.checkHealth();
       if (isMounted) setIsBackendOnline(online);
@@ -32,20 +32,20 @@ export default function App() {
 
   return (
     <div className="min-h-screen flex flex-col md:flex-row bg-bg text-text transition-colors duration-200">
-      
+
       {/* Barre de navigation mobile (< md) */}
       <MobileNav activeTab={activeTab} setActiveTab={setActiveTab} />
 
       {/* Barre latérale à gauche (>= md) avec bascule Clair / Nuit */}
-      <Sidebar 
-        activeTab={activeTab} 
-        setActiveTab={setActiveTab} 
-        isBackendOnline={isBackendOnline} 
+      <Sidebar
+        activeTab={activeTab}
+        setActiveTab={setActiveTab}
+        isBackendOnline={isBackendOnline}
       />
 
       {/* Zone de contenu principale à droite */}
       <div className="flex-1 flex flex-col min-w-0 min-h-screen overflow-x-hidden">
-        
+
         {/* Contenu de la page sélectionnée */}
         <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-10 py-6 sm:py-8">
           {activeTab === 'home' && <Home setActiveTab={setActiveTab} />}

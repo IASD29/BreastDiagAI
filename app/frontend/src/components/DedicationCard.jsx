@@ -7,7 +7,7 @@ import ribbonSvg from '../assets/ribbon.svg';
  * NOTE DE CONFIDENTIALITÉ & ÉTHIQUE (CONTENU SENSIBLE) :
  * Ce composant rend hommage à Attig Rania, source d'inspiration humaine
  * fondamentale derrière le projet BreastDiagAI.
- * 
+ *
  * Tout ajustement, diffusion étendue, modification du libellé ou ajout
  * d'informations personnelles requiert obligatoirement le consentement formel,
  * éclairé et préalable de la personne concernée et de sa famille.
@@ -38,7 +38,7 @@ export default function DedicationCard({ className = '' }) {
       />
 
       <div className="relative z-10 flex flex-col sm:flex-row items-start sm:items-center gap-5 sm:gap-7">
-        
+
         {/* Médaillon discret avec cœur solidaire */}
         <div
           className="shrink-0 p-3.5 rounded-2xl bg-primary-light border border-primary-border text-primary shadow-xs"

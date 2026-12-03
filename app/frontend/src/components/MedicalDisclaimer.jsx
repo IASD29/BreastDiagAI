@@ -22,8 +22,8 @@ export default function MedicalDisclaimer({ compact = false }) {
             Avertissement Médical et Déontologique
           </h4>
           <p className="text-xs text-text-muted mt-1 leading-relaxed">
-            <strong>BreastDiagAI</strong> est un système d'aide à l'évaluation diagnostique basé sur le Machine Learning à des fins académiques et d'assistance. 
-            Les résultats obtenus ne constituent en aucun cas une prescription ou un avis médical officiel. 
+            <strong>BreastDiagAI</strong> est un système d'aide à l'évaluation diagnostique basé sur le Machine Learning à des fins académiques et d'assistance.
+            Les résultats obtenus ne constituent en aucun cas une prescription ou un avis médical officiel.
             Seul un médecin spécialiste (oncologue, radiologue, gynécologue) après mammographie, échographie ou biopsie est habilité à poser un diagnostic définitif.
           </p>
         </div>

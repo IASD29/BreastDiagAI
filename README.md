@@ -25,6 +25,7 @@
 - [Variables d'environnement](#variables-denvironnement)
 - [API](#api-fastapi)
 - [Tests](#tests)
+- [Qualité du code](#qualité-du-code-ruff-black-pre-commit)
 - [Documentation](#documentation)
 - [Contributions](#contributions)
 
@@ -166,6 +167,22 @@ python -m pytest -q
 ```
 
 À lancer depuis la racine du dépôt, après `pip install -r requirements-dev.txt` (33 tests). `pytest.ini` règle `testpaths=tests` et `pythonpath=app/backend`. Les tests utilisent une base SQLite temporaire et 6 patients réels du jeu de test (`tests/data/patients_test.json`).
+
+## Qualité du code (ruff, black, pre-commit)
+
+Le style du code Python est réglé dans `pyproject.toml` (ruff : règles E, F, I, B ; black ; lignes de 110 caractères).
+
+```bash
+ruff check --fix src app/backend tests && black src app/backend tests
+```
+
+Pour lancer ces vérifications automatiquement avant chaque commit, installez pre-commit une seule fois dans votre copie du dépôt :
+
+```bash
+pre-commit install
+```
+
+Ensuite, chaque `git commit` lance ruff, black, la suppression des espaces en fin de ligne, l'ajout d'une ligne vide en fin de fichier et le refus des fichiers de plus de 5 Mo (configuration : `.pre-commit-config.yaml`). Si un outil corrige un fichier, le commit s'arrête : relisez la correction, faites `git add`, puis relancez `git commit`. Pour tout vérifier à la main : `pre-commit run --all-files`.
 
 ## Documentation
 
