@@ -23,7 +23,7 @@ Résultats de `results/tuning/comparaison_avant_apres.md` (seuil 0,5) :
 
 - Le réglage supprime les 7 faux négatifs du test interne, mais il double les faux positifs (77 → 159).
 - Sur Wisconsin, le gain est très faible (2 cancers ratés en moins), et le décalage de distribution reste
-  le vrai problème (voir `docs/RSD19_rapport.md`, section 8).
+  le vrai problème (voir `docs/rapport_optimisation.md`, section 8).
 - Tous les autres résultats (SHAP, validation externe, calibration, seuil recommandé, tests de l'API) ont été
   calculés avec `best_model.joblib`. Changer de modèle demanderait de les refaire.
 

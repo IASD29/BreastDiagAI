@@ -175,6 +175,7 @@ python -m pytest -q
 - 🔍 [`docs/explicabilite.md`](docs/explicabilite.md) : explicabilité du modèle (SHAP), résumé.
 - 📝 [`docs/rapport_explicabilite.md`](docs/rapport_explicabilite.md) : rapport complet d'explicabilité.
 - 🖥️ [`docs/DOCUMENTATION_INTERFACE.md`](docs/DOCUMENTATION_INTERFACE.md) : guide de l'interface.
+- ⚙️ [`docs/rapport_optimisation.md`](docs/rapport_optimisation.md) : optimisation, calibration, seuil, ablation et mise en service du modèle.
 - 🔌 [`docs/API.md`](docs/API.md) : référence de l'API.
 - 📚 [`docs/README.md`](docs/README.md) : index de toute la documentation.
 

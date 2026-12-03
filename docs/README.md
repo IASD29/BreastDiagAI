@@ -11,7 +11,7 @@ Toute la documentation du projet est dans ce dossier. Le point de départ reste 
 | [API.md](API.md) | Référence de l'API FastAPI : routes, exemples `curl` |
 | [explicabilite.md](explicabilite.md) | Explicabilité SHAP et validation externe : résumé |
 | [rapport_explicabilite.md](rapport_explicabilite.md) | Explicabilité SHAP et validation externe : rapport complet |
-| [RSD19_rapport.md](RSD19_rapport.md) | Optimisation, calibration, seuil, ablation et mise en service du modèle |
+| [rapport_optimisation.md](rapport_optimisation.md) | Optimisation, calibration, seuil, ablation et mise en service du modèle |
 
 ## Rapports dans les autres dossiers
 
