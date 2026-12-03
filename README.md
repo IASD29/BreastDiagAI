@@ -6,12 +6,12 @@
 ![FastAPI](https://img.shields.io/badge/API-FastAPI-009688?logo=fastapi&logoColor=white)
 ![React](https://img.shields.io/badge/Frontend-React%20%2B%20Vite-61DAFB?logo=react&logoColor=black)
 ![Données](https://img.shields.io/badge/Donn%C3%A9es-500%20000%20%C3%97%2040-informational)
-![Statut](https://img.shields.io/badge/Mod%C3%A8le-non%20entra%C3%AEn%C3%A9-orange)
+![Modèle](https://img.shields.io/badge/Mod%C3%A8le-R%C3%A9gression%20logistique-brightgreen)
 ![Octobre Rose](https://img.shields.io/badge/Octobre-Rose-E91E63)
 
 **Aide au diagnostic du cancer du sein (bénin / malin) par Data Mining et Machine Learning.** Projet académique du **Groupe IASD29**.
 
-> ⚠️ **Avertissement :** outil d'aide à la décision à but pédagogique. Il ne remplace en aucun cas un avis médical. Dans la version actuelle, les prédictions de l'application reposent sur une **heuristique de démonstration** : aucun modèle n'est encore entraîné.
+> ⚠️ **Avertissement :** outil d'aide à la décision à but pédagogique. Il ne remplace en aucun cas un avis médical. Les prédictions viennent d'un modèle entraîné (régression logistique). Sur un jeu de données externe (Wisconsin), son Recall tombe à 0,76.
 
 ---
 
@@ -22,7 +22,9 @@
 - [Pipeline](#pipeline)
 - [Structure des dossiers](#structure-des-dossiers)
 - [Exécution en une ligne](#exécution-en-une-ligne-python-311--313)
+- [Variables d'environnement](#variables-denvironnement)
 - [API](#api-fastapi)
+- [Tests](#tests)
 - [Documentation](#documentation)
 - [Contributions](#contributions)
 
@@ -43,14 +45,15 @@ Les résultats proviennent de `cleaning_report.log`, `pre/preprocessing.log` et 
 | EDA | 5 variables géométriques discriminantes : `area_worst`, `area_mean`, `radius_mean`, `radius_worst`, `perimeter_mean` |
 | Tests statistiques | Shapiro-Wilk, Mann-Whitney U, ANOVA/Kruskal-Wallis, Chi-deux : mêmes 5 variables ; `area_worst` : V de Cramér = 0,858 |
 | Prétraitement | Split stratifié 80/20 (400 000 / 100 000), `SimpleImputer(median)` + `RobustScaler`, fit sur TRAIN uniquement |
-| Benchmark (Recall / ROC-AUC) | **Résultats non disponibles** (aucun modèle entraîné) |
-| Explicabilité SHAP | **Résultats non disponibles** |
+| Benchmark (Recall / ROC-AUC) | Régression logistique retenue (`results/models/best_model.joblib`) : Recall 0,9998, ROC-AUC 0,999999 sur le test (7 FN, 77 FP) |
+| Explicabilité SHAP | Top 10 des variables dans `results/explainability/` ; 5 raisons SHAP affichées pour chaque prédiction |
+| Validation externe | Wisconsin (569 patients) : Recall 0,76, ROC-AUC 0,97 (décalage de distribution) |
 
 ## Pipeline
 
 ```
 CSV brut ──► clean_data.py ──► breast_cancer_cleaned.csv ──► exploratory_analysis.py ─┐
-                                                                                       ├─► preprocessing.py ──► X/y train/test + preprocessor.joblib ──► [entraînement : à faire]
+                                                                                       ├─► preprocessing.py ──► X/y train/test + preprocessor.joblib ──► train_model.py ──► best_model.joblib
              notebooks/01 (audit) · notebooks/02 + statistical_tests.py (EDA + 4 tests) ┘
                                                                                                     app/backend (FastAPI) ◄──► app/frontend (React)
 ```
@@ -66,7 +69,7 @@ BreastDiagAI/
 │   │   ├── models/              Modèle SQLAlchemy « predictions »
 │   │   ├── schemas/             Schémas Pydantic (entrée / sortie)
 │   │   ├── routers/             predictions.py, analytics.py
-│   │   ├── services/            prediction_service.py (heuristique → futur modèle)
+│   │   ├── services/            prediction_service.py (modèle best_model.joblib + SHAP)
 │   │   └── static/eda_plots/    Graphiques EDA servis au frontend
 │   ├── frontend/                React + Vite + Tailwind (5 pages)
 │   ├── docs/                    Documentation de l'interface
@@ -111,22 +114,59 @@ Chaque commande se lance depuis la racine du dépôt. Remplacez `3.11` par `3.13
 | Frontend React | `cd app/frontend && npm install && npm run dev` → http://localhost:5173 |
 | Application complète (Windows) | `app\start_app.bat` |
 | Application complète (Linux / Mac) | `./app/start_app.sh` (ou `./app/run_backend.sh` et `./app/run_frontend.sh` séparément) |
+| Optimisation du modèle (tâches 4 à 8) | `python src/hyperparameter_tuning.py`, puis `learning_curves.py`, `calibration.py`, `threshold_analysis.py`, `ablation_study.py` (tous dans `src/`, sorties dans `results/<dossier>/`, journal dans `run.log`) |
+| Fichiers utilisés par l'API | `python src/export_api_assets.py` → `results/models/shap_background.csv`, `tests/data/patients_test.json` |
+| Notebook 05 | `jupyter nbconvert --to notebook --execute --inplace notebooks/05_model_optimisation.ipynb` (avec `RELANCER = True` il relance les scripts, sinon il relit `results/`) |
 | Interface Streamlit `streamlit run app/streamlit_app.py` | **Non disponible** : `app/streamlit_app.py` n'existe pas encore dans le projet |
 
 Le notebook d'audit trouve le CSV brut automatiquement (dossier courant ou parents). Sinon, définissez `BREASTDIAG_ROOT=<dossier du CSV>`.
+
+Les scripts d'optimisation reproduisent exactement le split de `src/train_model.py` (`test_size=0.20`, `stratify=y`, `random_state=42`). Ils acceptent `--data <csv>`, et `--n-jobs` règle le parallélisme (3 ou 4 avec 8 Go de RAM). Les modèles calibrés `results/models/calibrated_*.joblib` (86 Mo chacun) ne sont pas versionnés : `src/calibration.py` les régénère.
+
+## Variables d'environnement
+
+Aucune n'est obligatoire : les valeurs par défaut marchent depuis le dépôt.
+
+| Variable | Rôle | Valeur par défaut |
+|---|---|---|
+| `BREASTDIAG_REPO` | Racine du dépôt | la racine du dépôt |
+| `BREASTDIAG_DATA` | CSV nettoyé `breast_cancer_cleaned.csv` (non versionné, voir `data/processed/README.md`) | `data/processed/breast_cancer_cleaned.csv` |
+| `MODEL_PATH` | Modèle servi par l'API (voir `results/models/README.md`) | `results/models/best_model.joblib` |
+| `THRESHOLD_PATH` | Seuil de décision de l'API | `results/threshold/recommended_threshold.json` (sinon 0,5) |
+| `TOP_FEATURES_PATH` | Phrases cliniques SHAP | `results/explainability/top_features.csv` |
+| `SHAP_BACKGROUND_PATH` | Fond SHAP (150 lignes du TRAIN) | `results/models/shap_background.csv` |
+| `DATABASE_URL` | Base SQLite de l'historique | `sqlite:///app/backend/breastdiagai.db` |
+| `VITE_API_URL` | Adresse de l'API pour le frontend | `http://127.0.0.1:8000` |
+
+L'API n'a pas besoin du CSV : elle n'utilise que les fichiers de `results/` ci-dessus.
 
 ## API FastAPI
 
 | Méthode | Route | Rôle |
 |---|---|---|
-| POST | `/api/predict` | Calcule une prédiction et l'enregistre |
+| GET | `/api/health` | Statut, modèle chargé, version, seuil |
+| GET | `/api/features` | Les 40 variables : médiane du TRAIN, rang SHAP (utilisé par le formulaire) |
+| POST | `/api/predict` | Calcule une prédiction et l'enregistre dans l'historique |
+| POST | `/api/explain?top_k=5` | Prédiction + variables SHAP les plus influentes |
 | GET | `/api/predictions` | Historique des prédictions |
 | GET | `/api/predictions/{id}` | Détail d'une prédiction |
 | DELETE | `/api/predictions/{id}` | Supprime une prédiction |
 | GET | `/api/analytics/stats` | Statistiques globales |
 | GET | `/health` | État de l'API |
 
-Pour brancher le futur modèle, il suffit de modifier `app/backend/services/prediction_service.py`.
+`area_worst` est obligatoire (erreur 422 sinon) : le modèle en dépend presque entièrement, et sa médiane correspond à un profil bénin. Les 39 autres variables sont facultatives : une variable absente est complétée par la médiane du TRAIN et listée dans `variables_completees` (avertissement au-delà de 10).
+
+Le frontend (page « Diagnostic IA ») affiche les 10 variables du top SHAP, les 30 autres dans « Variables avancées », et les 5 raisons SHAP du résultat. Le bouton « Télécharger le rapport PDF » crée le rapport dans le navigateur, sans rien envoyer au serveur.
+
+Détails et exemples `curl` : [`docs/API.md`](docs/API.md). Documentation interactive : http://127.0.0.1:8000/docs.
+
+## Tests
+
+```bash
+python -m pytest -q
+```
+
+À lancer depuis la racine du dépôt, après `pip install -r requirements-dev.txt` (33 tests). `pytest.ini` règle `testpaths=tests` et `pythonpath=app/backend`. Les tests utilisent une base SQLite temporaire et 6 patients réels du jeu de test (`tests/data/patients_test.json`).
 
 ## Documentation
 
@@ -147,7 +187,7 @@ Ce tableau est établi à partir de l'historique Git du dépôt et de la section
 | **IASD08** | Analyse exploratoire des 40 variables, rapport EDA, module de tests statistiques, notebook 02, 12 figures EDA | `src/exploratory_analysis.py`, `src/statistical_tests.py`, `notebooks/02_*.ipynb`, `results/eda/` |
 | **IASD19** | Prétraitement des données et pipeline scikit-learn (split, RobustScaler, ColumnTransformer) | `src/preprocessing.py`, `requirements.txt` |
 | **IASD24** | Backend et documentation de l'application, mises à jour du README | `app/backend/`, `app/docs/` |
-| **RSD19** | *Aucun commit dans l'historique Git — à compléter par l'équipe* | — |
+| **RSD19** | Optimisation du modèle (réglage, courbes d'apprentissage, calibration, seuil, ablation), branchement du vrai modèle dans l'API, formulaire 40 variables + raisons SHAP, rapport PDF, tests de l'API | `src/hyperparameter_tuning.py`, `src/calibration.py`, `src/threshold_analysis.py`, `tests/`, `notebooks/05_*.ipynb` |
 
 ---
 
