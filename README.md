@@ -131,7 +131,9 @@ Pour brancher le futur modèle, il suffit de modifier `app/backend/services/pred
 
 - 📄 [`docs/Rapport_Projet.pdf`](docs/Rapport_Projet.pdf) : rapport scientifique complet (contexte médical, pipeline, 10 figures EDA, 4 tests, benchmark, SHAP, architecture).
 - 🧹 [`results/cleaning/RAPPORT_NETTOYAGE.md`](results/cleaning/RAPPORT_NETTOYAGE.md) : rapport de nettoyage.
-- 📊 [`results/eda/`](results/eda/) : rapport EDA et figures.
+- 📊 [`results/eda/RAPPORT_EDA.md`](results/eda/RAPPORT_EDA.md) : rapport EDA (figures dans [`results/eda/`](results/eda/)).
+- 🔍 [`docs/explicabilite.md`](docs/explicabilite.md) : explicabilité du modèle (SHAP), résumé.
+- 📝 [`docs/rapport_explicabilite.md`](docs/rapport_explicabilite.md) : rapport complet d'explicabilité.
 - 🖥️ [`app/docs/DOCUMENTATION_INTERFACE.md`](app/docs/DOCUMENTATION_INTERFACE.md) : guide de l'interface.
 
 ## Contributions

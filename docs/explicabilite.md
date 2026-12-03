@@ -2,7 +2,7 @@
 
 Explication du meilleur modèle (`results/models/best_model.joblib`, Régression Logistique + RobustScaler + SMOTE)
 avec SHAP, top 10 des variables, et validation externe sans ré-entraînement sur Wisconsin (569 patients, `sklearn`).
-Rapport complet : [`docs/IASD08_rapport.md`](IASD08_rapport.md).
+Rapport complet : [`docs/rapport_explicabilite.md`](rapport_explicabilite.md).
 
 ## Fichiers
 
