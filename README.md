@@ -72,12 +72,11 @@ BreastDiagAI/
 │   │   ├── services/            prediction_service.py (modèle best_model.joblib + SHAP)
 │   │   └── static/eda_plots/    Graphiques EDA servis au frontend
 │   ├── frontend/                React + Vite + Tailwind (5 pages)
-│   ├── docs/                    Documentation de l'interface
 │   └── *.bat                    Lanceurs Windows (backend, frontend, les deux)
 ├── data/
 │   ├── raw/README.md            Téléchargement du dataset Kaggle
 │   └── processed/README.md      Régénération des données traitées
-├── docs/
+├── docs/                        Toute la documentation (index : docs/README.md)
 │   ├── Rapport_Projet.pdf       Rapport scientifique (21 pages)
 │   └── build_report.py          Script de génération du rapport (lit les figures de results/eda/)
 ├── notebooks/
@@ -175,7 +174,9 @@ python -m pytest -q
 - 📊 [`results/eda/RAPPORT_EDA.md`](results/eda/RAPPORT_EDA.md) : rapport EDA (figures dans [`results/eda/`](results/eda/)).
 - 🔍 [`docs/explicabilite.md`](docs/explicabilite.md) : explicabilité du modèle (SHAP), résumé.
 - 📝 [`docs/rapport_explicabilite.md`](docs/rapport_explicabilite.md) : rapport complet d'explicabilité.
-- 🖥️ [`app/docs/DOCUMENTATION_INTERFACE.md`](app/docs/DOCUMENTATION_INTERFACE.md) : guide de l'interface.
+- 🖥️ [`docs/DOCUMENTATION_INTERFACE.md`](docs/DOCUMENTATION_INTERFACE.md) : guide de l'interface.
+- 🔌 [`docs/API.md`](docs/API.md) : référence de l'API.
+- 📚 [`docs/README.md`](docs/README.md) : index de toute la documentation.
 
 ## Contributions
 
@@ -186,7 +187,7 @@ Ce tableau est établi à partir de l'historique Git du dépôt et de la section
 | **IASD29** | Création et structure du dépôt, nettoyage des données, rapport de nettoyage, intégration du backend et du frontend, `.gitignore`, README | `src/clean_data.py`, `results/cleaning/`, `app/backend/`, `app/frontend/` |
 | **IASD08** | Analyse exploratoire des 40 variables, rapport EDA, module de tests statistiques, notebook 02, 12 figures EDA | `src/exploratory_analysis.py`, `src/statistical_tests.py`, `notebooks/02_*.ipynb`, `results/eda/` |
 | **IASD19** | Prétraitement des données et pipeline scikit-learn (split, RobustScaler, ColumnTransformer) | `src/preprocessing.py`, `requirements.txt` |
-| **IASD24** | Backend et documentation de l'application, mises à jour du README | `app/backend/`, `app/docs/` |
+| **IASD24** | Backend et documentation de l'application, mises à jour du README | `app/backend/`, `docs/DOCUMENTATION_INTERFACE.md` |
 | **RSD19** | Optimisation du modèle (réglage, courbes d'apprentissage, calibration, seuil, ablation), branchement du vrai modèle dans l'API, formulaire 40 variables + raisons SHAP, rapport PDF, tests de l'API | `src/hyperparameter_tuning.py`, `src/calibration.py`, `src/threshold_analysis.py`, `tests/`, `notebooks/05_*.ipynb` |
 
 ---
