@@ -67,8 +67,7 @@ BreastDiagAI/
 │   │   ├── schemas/             Schémas Pydantic (entrée / sortie)
 │   │   ├── routers/             predictions.py, analytics.py
 │   │   ├── services/            prediction_service.py (heuristique → futur modèle)
-│   │   ├── static/eda_plots/    Graphiques EDA servis au frontend
-│   │   └── requirements.txt
+│   │   └── static/eda_plots/    Graphiques EDA servis au frontend
 │   ├── frontend/                React + Vite + Tailwind (5 pages)
 │   ├── docs/                    Documentation de l'interface
 │   └── *.bat                    Lanceurs Windows (backend, frontend, les deux)
@@ -89,7 +88,8 @@ BreastDiagAI/
 │   ├── exploratory_analysis.py  Statistiques par groupe (stats_by_group.csv)
 │   ├── statistical_tests.py     Shapiro, Mann-Whitney, ANOVA/Kruskal, Chi-deux
 │   └── preprocessing.py         Split, imputation, RobustScaler, export
-├── requirements.txt
+├── requirements.txt          Dépendances d'exécution (versions fixées)
+├── requirements-dev.txt      Dépendances de développement (tests, qualité, notebooks)
 └── README.md
 ```
 
@@ -101,13 +101,13 @@ Chaque commande se lance depuis la racine du dépôt. Remplacez `3.11` par `3.13
 
 | Action | Commande (une ligne) |
 |---|---|
-| Installer l'environnement | `python3.11 -m venv .venv && . .venv/bin/activate && pip install -r requirements.txt` |
+| Installer l'environnement | `python3.11 -m venv .venv && . .venv/bin/activate && pip install -r requirements-dev.txt` (ou `requirements.txt` pour l'exécution seule) |
 | Nettoyer les données | `python src/clean_data.py --input data/raw/breast_cancer_40_features_1M.csv` |
 | Analyse exploratoire | `python src/exploratory_analysis.py --input breast_cancer_cleaned.csv` |
 | Prétraitement | `python src/preprocessing.py --input breast_cancer_cleaned.csv` |
 | Notebook d'audit | `pip install jupyter && jupyter nbconvert --to notebook --execute notebooks/01_data_cleaning_audit.ipynb` |
 | Régénérer le rapport PDF | `pip install reportlab && cd docs && python build_report.py` |
-| API FastAPI | `pip install -r app/backend/requirements.txt && cd app/backend && uvicorn main:app --reload` → http://localhost:8000/docs |
+| API FastAPI | `cd app/backend && uvicorn main:app --reload` → http://localhost:8000/docs |
 | Frontend React | `cd app/frontend && npm install && npm run dev` → http://localhost:5173 |
 | Application complète (Windows) | `app\start_app.bat` |
 | Interface Streamlit `streamlit run app/streamlit_app.py` | **Non disponible** : `app/streamlit_app.py` n'existe pas encore dans le projet |

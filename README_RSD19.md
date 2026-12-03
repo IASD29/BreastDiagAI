@@ -16,7 +16,6 @@ RSD19/
 ├── results/                     tuning/, learning_curves/, calibration/, threshold/, ablation/, models/
 ├── docs/                        RSD19_rapport.md, API.md
 ├── pytest.ini
-├── requirements_RSD19.txt
 └── README_RSD19.md
 ```
 
@@ -24,7 +23,7 @@ RSD19/
 
 ```bash
 python -m venv venv_iasd19 && source venv_iasd19/bin/activate
-pip install -r requirements_RSD19.txt
+pip install -r requirements-dev.txt
 ```
 
 ## 3. Chemins (variables d'environnement, aucune valeur personnelle codée en dur)

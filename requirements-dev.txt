@@ -1,0 +1,11 @@
+# Dépendances de développement : tests, qualité du code, notebooks.
+# Installation : pip install -r requirements-dev.txt
+-r requirements.txt
+pytest==9.2.0
+pytest-cov==7.1.0
+httpx==0.29.0
+ruff==0.17.6
+black==26.10.1
+pre-commit==4.7.0
+nbconvert==7.17.2
+ipykernel==7.4.0

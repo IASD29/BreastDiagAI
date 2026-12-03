@@ -4,6 +4,7 @@ echo ========================================================
 echo          BreastDiagAI - Octobre Rose 🎗️
 echo    Lancement conjoint Backend FastAPI + Frontend React
 echo ========================================================
+echo Prerequis : pip install -r requirements.txt (a la racine du depot)
 echo.
 echo 1. Lancement du Backend FastAPI sur http://127.0.0.1:8000 ...
 start "BreastDiagAI - Backend FastAPI" cmd /k "cd backend && python -m uvicorn main:app --reload --host 127.0.0.1 --port 8000"

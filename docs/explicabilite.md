@@ -13,12 +13,11 @@ Rapport complet : [`docs/rapport_explicabilite.md`](rapport_explicabilite.md).
 | `src/external_validation.py` | Validation externe Wisconsin : métriques, IC 95 % bootstrap, KS, courbes |
 | `notebooks/04_shap_external_validation.ipynb` | Notebook exécuté et commenté en français |
 | `results/explainability/`, `results/external_validation/` | Sorties |
-| `docs/requirements_IASD08.txt` | Dépendances |
 
 ## Installation
 
 ```bash
-pip install -r docs/requirements_IASD08.txt
+pip install -r requirements-dev.txt
 ```
 
 Le dataset nettoyé `breast_cancer_cleaned.csv` n'est pas versionné (voir `data/processed/README.md`).
