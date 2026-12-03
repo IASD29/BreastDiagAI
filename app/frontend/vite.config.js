@@ -16,5 +16,10 @@ export default defineConfig({
         changeOrigin: true,
       }
     }
-  }
+  },
+  // Tests (Vitest) : npm test
+  test: {
+    environment: 'jsdom',
+    include: ['tests/**/*.test.{js,jsx}'],
+  },
 })

@@ -166,7 +166,13 @@ Détails et exemples `curl` : [`docs/API.md`](docs/API.md). Documentation intera
 python -m pytest -q
 ```
 
-À lancer depuis la racine du dépôt, après `pip install -r requirements-dev.txt` (33 tests). `pytest.ini` règle `testpaths=tests` et `pythonpath=app/backend`. Les tests utilisent une base SQLite temporaire et 6 patients réels du jeu de test (`tests/data/patients_test.json`).
+À lancer depuis la racine du dépôt, après `pip install -r requirements-dev.txt`. `pytest.ini` règle `testpaths=tests` et `pythonpath=app/backend`. Les tests utilisent une base SQLite temporaire et 6 patients réels du jeu de test (`tests/data/patients_test.json`).
+
+Tests du frontend (Vitest, sans backend : l'API est simulée) :
+
+```bash
+cd app/frontend && npm install && npm test
+```
 
 ## Qualité du code (ruff, black, pre-commit)
 
