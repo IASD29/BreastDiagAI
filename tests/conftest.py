@@ -100,3 +100,11 @@ def importer_isole(tmp_path, monkeypatch):
         return importlib.import_module(nom)
 
     return _importer
+
+
+@pytest.fixture
+def resultats(tmp_path):
+    """Dossier results/ temporaire : les scripts testés n'écrivent jamais dans le vrai results/."""
+    dossier = tmp_path / "results"
+    (dossier / "models").mkdir(parents=True)
+    return dossier
