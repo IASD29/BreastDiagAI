@@ -110,6 +110,7 @@ Chaque commande se lance depuis la racine du dépôt. Remplacez `3.11` par `3.13
 | API FastAPI | `cd app/backend && uvicorn main:app --reload` → http://localhost:8000/docs |
 | Frontend React | `cd app/frontend && npm install && npm run dev` → http://localhost:5173 |
 | Application complète (Windows) | `app\start_app.bat` |
+| Application complète (Linux / Mac) | `./app/start_app.sh` (ou `./app/run_backend.sh` et `./app/run_frontend.sh` séparément) |
 | Interface Streamlit `streamlit run app/streamlit_app.py` | **Non disponible** : `app/streamlit_app.py` n'existe pas encore dans le projet |
 
 Le notebook d'audit trouve le CSV brut automatiquement (dossier courant ou parents). Sinon, définissez `BREASTDIAG_ROOT=<dossier du CSV>`.
