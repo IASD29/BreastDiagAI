@@ -99,7 +99,15 @@ def check_duplicates(X: pd.DataFrame, y: pd.Series) -> dict:
     print(f"  Lignes du TEST identiques à une ligne du TRAIN (arrondi 3 décimales) : {near}")
     print(f"  Groupes de X identiques avec des cibles différentes : {conflict}")
     print(f"  Index communs train/test : {len(set(X_train.index) & set(X_test.index))}")
-    return {"X_train": X_train, "X_test": X_test, "y_test": y_test}
+    return {
+        "X_train": X_train,
+        "X_test": X_test,
+        "y_test": y_test,
+        "doublons_dataset": dup_dataset,
+        "doublons_train_test": dup_train_test,
+        "quasi_doublons_train_test": near,
+        "conflits_cible": conflict,
+    }
 
 
 def check_model(model_path: str, X_train: pd.DataFrame, X_test: pd.DataFrame, X_full: pd.DataFrame) -> None:
@@ -123,11 +131,11 @@ def check_model(model_path: str, X_train: pd.DataFrame, X_test: pd.DataFrame, X_
     )
 
 
-def main():
+def main(argv=None):
     p = argparse.ArgumentParser()
     p.add_argument("--input", default="data/processed/breast_cancer_cleaned.csv")
     p.add_argument("--model", default=None)
-    a = p.parse_args()
+    a = p.parse_args(argv)
     X, y = load(a.input)
     print(f"Dataset : {X.shape[0]:,} x {X.shape[1]} | colonnes : {list(X.columns)}\n")
     check_columns(X, y)
