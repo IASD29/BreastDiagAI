@@ -52,3 +52,51 @@ def payload_benin(patients_benins):
 @pytest.fixture
 def payload_malin(patients_malins):
     return dict(patients_malins[0]["features"])
+
+
+# ----------------------------------------------------------------------
+# Outils partagés par les tests des scripts de src/ (petites données synthétiques)
+# ----------------------------------------------------------------------
+COLONNES = list(json.load(open(DATA, encoding="utf-8"))["patients"][0]["features"])
+
+
+def faire_donnees(n: int = 300, seed: int = 0):
+    """Jeu synthétique : les 40 variables du modèle + diagnosis (35 % de malins).
+    area_worst et radius_worst dépendent de la classe, pour que les modèles apprennent quelque chose."""
+    import numpy as np
+    import pandas as pd
+
+    rng = np.random.default_rng(seed)
+    y = np.zeros(n, dtype=int)
+    y[: int(n * 0.35)] = 1
+    y = rng.permutation(y)
+    X = pd.DataFrame(rng.normal(size=(n, len(COLONNES))), columns=COLONNES)
+    X["area_worst"] = 600 + 900 * y + rng.normal(0, 150, n)
+    X["radius_worst"] = 14 + 6 * y + rng.normal(0, 2, n)
+    X["diagnosis"] = y
+    return X
+
+
+@pytest.fixture
+def donnees():
+    return faire_donnees()
+
+
+@pytest.fixture
+def csv_donnees(tmp_path, donnees):
+    chemin = tmp_path / "donnees.csv"
+    donnees.to_csv(chemin, index=False)
+    return chemin
+
+
+@pytest.fixture
+def importer_isole(tmp_path, monkeypatch):
+    """Importe un script de src/ depuis un dossier temporaire : certains créent un fichier .log
+    dans le dossier courant au moment de l'import."""
+    import importlib
+
+    def _importer(nom):
+        monkeypatch.chdir(tmp_path)
+        return importlib.import_module(nom)
+
+    return _importer
